@@ -1,125 +1,355 @@
+const API_BASE = "https://vexplay-api.vexplaysuporte.workers.dev";
+
 const $ = (id) => document.getElementById(id);
-let currentUser = null, channels = [], activeCategory = "__all", hls = null, currentChannel = null;
-let favorites = new Set(JSON.parse(localStorage.getItem("vexplay_favorites") || "[]"));
 
-async function loadConfig() {
-  const response = await fetch("./config.json", { cache: "no-store" });
-  if (!response.ok) throw new Error("Não foi possível carregar config.json");
-  return response.json();
-}
+let token = null;
+let categories = [];
+let channels = [];
+let activeCategory = "__all__";
+let hls = null;
+
 function showToast(message) {
-  const toast = $("toast"); toast.textContent = message; toast.classList.add("show");
-  clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove("show"), 2600);
-}
-$("togglePassword").addEventListener("click", () => {
-  const input = $("password"); input.type = input.type === "password" ? "text" : "password";
-});
-$("loginForm").addEventListener("submit", async (event) => {
-  event.preventDefault(); $("loginError").textContent = "";
-  try {
-    const config = await loadConfig();
-    const username = $("username").value.trim();
-    const password = $("password").value;
-    const user = (config.users || []).find(u => u.username === username && u.password === password);
-    if (!user) { $("loginError").textContent = "Usuário ou senha inválidos."; return; }
-    if (!user.playlistUrl || user.playlistUrl.startsWith("COLE_AQUI")) {
-      $("loginError").textContent = "A lista deste usuário ainda não foi configurada."; return;
-    }
-    currentUser = user;
-    $("userDisplay").textContent = user.displayName || user.username;
-    $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
-    await loadPlaylist(user.playlistUrl);
-  } catch (error) { $("loginError").textContent = "Erro ao carregar configuração. Abra pelo servidor web."; }
-});
-$("logoutBtn").addEventListener("click", () => {
-  stopPlayback(); currentUser = null; channels = [];
-  $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden");
-  $("password").value = ""; $("username").value = "";
-});
-$("reloadBtn").addEventListener("click", () => currentUser && loadPlaylist(currentUser.playlistUrl));
-$("searchInput").addEventListener("input", renderChannels);
+  const toast = $("toast");
+  if (!toast) return;
 
-async function loadPlaylist(url) {
-  showToast("Carregando sua lista...");
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3500);
+}
+
+async function apiRequest(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers || {})
+  };
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: options.method || "POST",
+    headers,
+    body: options.body === undefined
+      ? JSON.stringify({})
+      : JSON.stringify(options.body)
+  });
+
+  let data;
+
   try {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const text = await response.text();
-    channels = parseM3U(text);
-    buildCategories(); renderChannels();
-    showToast(channels.length ? `${channels.length} canais carregados` : "Nenhum canal encontrado na lista");
-  } catch (error) {
-    channels = []; buildCategories(); renderChannels();
-    showToast("Não foi possível carregar a lista. Verifique o link e o CORS.");
+    data = await response.json();
+  } catch {
+    throw new Error("O servidor retornou uma resposta inválida.");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Não foi possível conectar ao servidor.");
+  }
+
+  return data;
+}
+
+function normalizeList(data, key) {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data[key])) return data[key];
+  return [];
+}
+
+function stopPlayback() {
+  const video = $("video");
+
+  if (hls) {
+    hls.destroy();
+    hls = null;
+  }
+
+  if (video) {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
   }
 }
-function parseM3U(text) {
-  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
-  const result = []; let pending = null;
-  for (const raw of lines) {
-    const line = raw.trim(); if (!line) continue;
-    if (line.startsWith("#EXTINF")) {
-      const name = line.includes(",") ? line.substring(line.lastIndexOf(",") + 1).trim() : "Canal";
-      const attr = (key) => {
-        const match = line.match(new RegExp(key + '="([^"]*)"', "i"));
-        return match ? match[1] : "";
-      };
-      pending = { name: name || "Canal", group: attr("group-title") || "Outros", logo: attr("tvg-logo"), tvgId: attr("tvg-id") };
-    } else if (!line.startsWith("#") && pending) {
-      result.push({ ...pending, url: line, id: `${result.length}-${line}` }); pending = null;
-    }
+
+function showLoginError(message) {
+  const error = $("loginError");
+  if (error) error.textContent = message;
+}
+
+function setLoggedIn(loggedIn) {
+  $("loginView")?.classList.toggle("oculto", loggedIn);
+  $("appView")?.classList.toggle("oculto", !loggedIn);
+}
+
+async function login(username, password) {
+  const result = await apiRequest("/api/login", {
+    body: { username, password }
+  });
+
+  if (!result.token) {
+    throw new Error(result.error || "O servidor não forneceu uma sessão válida.");
   }
-  return result;
+
+  token = result.token;
+
+  const userDisplay = $("userDisplay");
+  if (userDisplay) {
+    userDisplay.textContent = username;
+  }
+
+  await loadLibrary();
+  setLoggedIn(true);
 }
-function buildCategories() {
-  const groups = [...new Set(channels.map(c => c.group || "Outros"))].sort((a,b) => a.localeCompare(b, "pt-BR"));
-  const nav = $("categoryNav");
-  nav.innerHTML = `<button class="nav-item ${activeCategory==="__all"?"active":""}" data-category="__all">▣ <span>Todos os canais</span></button>` +
-    groups.map(g => `<button class="nav-item ${activeCategory===g?"active":""}" data-category="${escapeAttr(g)}">▤ <span>${escapeHtml(g)}</span></button>`).join("");
-  nav.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
-    activeCategory = btn.dataset.category; buildCategories(); renderChannels();
-  }));
-  $("listTitle").textContent = activeCategory === "__all" ? "Todos os canais" : activeCategory;
-}
-function renderChannels() {
-  const query = $("searchInput").value.trim().toLocaleLowerCase("pt-BR");
-  const filtered = channels.filter(c => (activeCategory === "__all" || c.group === activeCategory) &&
-    (c.name.toLocaleLowerCase("pt-BR").includes(query) || c.group.toLocaleLowerCase("pt-BR").includes(query)));
-  $("channelCount").textContent = `${filtered.length} ${filtered.length === 1 ? "canal" : "canais"}`;
-  $("channelGrid").innerHTML = filtered.map(c => {
-    const logo = c.logo ? `<img src="${escapeAttr(c.logo)}" alt="" onerror="this.remove()">` : "▶";
-    return `<button class="channel-card ${currentChannel?.id===c.id?"selected":""}" data-id="${escapeAttr(c.id)}">
-      <span class="card-logo">${logo}</span><span class="card-text"><b>${escapeHtml(c.name)}</b><small>${escapeHtml(c.group)}</small></span>
-    </button>`;
-  }).join("");
-  $("emptyState").classList.toggle("hidden", filtered.length !== 0);
-  $("channelGrid").classList.toggle("hidden", filtered.length === 0);
-  $("channelGrid").querySelectorAll(".channel-card").forEach(btn => btn.addEventListener("click", () => {
-    const channel = channels.find(c => c.id === btn.dataset.id); if (channel) playChannel(channel);
-  }));
-}
-function playChannel(channel) {
-  currentChannel = channel;
-  $("currentTitle").textContent = channel.name;
-  $("currentLogo").innerHTML = channel.logo ? `<img src="${escapeAttr(channel.logo)}" alt="">` : "V";
-  $("videoPlaceholder").classList.add("hidden");
-  const video = $("video"); stopPlayback(false);
-  if (video.canPlayType("application/vnd.apple.mpegurl")) {
-    video.src = channel.url; video.play().catch(() => showToast("Toque em reproduzir para iniciar o canal."));
-  } else if (window.Hls && Hls.isSupported()) {
-    hls = new Hls({ enableWorker: true, lowLatencyMode: true });
-    hls.loadSource(channel.url); hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => showToast("Toque em reproduzir para iniciar o canal.")));
-    hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) showToast("Falha na transmissão deste canal."); });
-  } else { showToast("Este navegador não oferece suporte a HLS."); }
+
+async function loadLibrary() {
+  showToast("Carregando canais...");
+
+  const [categoryResult, streamResult] = await Promise.all([
+    apiRequest("/api/categories"),
+    apiRequest("/api/streams")
+  ]);
+
+  categories = normalizeList(categoryResult, "categories");
+  const streamList = normalizeList(streamResult, "streams");
+
+  const categoryNames = new Map(
+    categories.map(category => [
+      String(category.category_id),
+      category.category_name || "Outros"
+    ])
+  );
+
+  channels = streamList.map(stream => ({
+    id: String(stream.stream_id ?? stream.id ?? ""),
+    name: stream.name || "Canal sem nome",
+    logo: stream.stream_icon || "",
+    categoryId: String(stream.category_id ?? ""),
+    category: categoryNames.get(String(stream.category_id ?? "")) || "Outros",
+    url: stream.stream_url || ""
+  })).filter(channel => channel.url);
+
+  activeCategory = "__all__";
+  renderCategories();
   renderChannels();
+
+  showToast(`${channels.length} canais carregados.`);
 }
-function stopPlayback(clear = true) {
-  if (hls) { hls.destroy(); hls = null; }
-  const video = $("video"); video.pause(); video.removeAttribute("src"); video.load();
-  if (clear) { currentChannel = null; $("videoPlaceholder").classList.remove("hidden"); }
+
+function renderCategories() {
+  const nav = $("categoryNav");
+  if (!nav) return;
+
+  nav.replaceChildren();
+
+  const allButton = document.createElement("button");
+  allButton.type = "button";
+  allButton.textContent = "Todos os canais";
+  allButton.className = activeCategory === "__all__" ? "active" : "";
+  allButton.addEventListener("click", () => {
+    activeCategory = "__all__";
+    renderCategories();
+    renderChannels();
+  });
+  nav.appendChild(allButton);
+
+  categories.forEach(category => {
+    const id = String(category.category_id);
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = category.category_name || "Outros";
+    button.className = activeCategory === id ? "active" : "";
+
+    button.addEventListener("click", () => {
+      activeCategory = id;
+      renderCategories();
+      renderChannels();
+    });
+
+    nav.appendChild(button);
+  });
 }
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function renderChannels() {
+  const grid = $("channelGrid");
+  const title = $("listTitle");
+  const count = $("channelCount");
+  const empty = $("emptyState");
+  const search = ($("searchInput")?.value || "").trim().toLowerCase();
+
+  if (!grid) return;
+
+  grid.replaceChildren();
+
+  const filtered = channels.filter(channel => {
+    const categoryMatches =
+      activeCategory === "__all__" ||
+      channel.categoryId === activeCategory;
+
+    const searchMatches =
+      channel.name.toLowerCase().includes(search) ||
+      channel.category.toLowerCase().includes(search);
+
+    return categoryMatches && searchMatches;
+  });
+
+  const selectedCategory = categories.find(
+    category => String(category.category_id) === activeCategory
+  );
+
+  if (title) {
+    title.textContent = selectedCategory
+      ? selectedCategory.category_name
+      : "Todos os canais";
+  }
+
+  if (count) {
+    count.textContent = `${filtered.length} canais`;
+  }
+
+  if (empty) {
+    empty.classList.toggle("oculto", filtered.length > 0);
+  }
+
+  filtered.forEach(channel => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "channel-card";
+
+    if (channel.logo) {
+      const logo = document.createElement("img");
+      logo.src = channel.logo;
+      logo.alt = "";
+      logo.loading = "lazy";
+      logo.onerror = () => logo.remove();
+      card.appendChild(logo);
+    }
+
+    const name = document.createElement("span");
+    name.textContent = channel.name;
+    card.appendChild(name);
+
+    card.addEventListener("click", () => playChannel(channel));
+    grid.appendChild(card);
+  });
 }
-function escapeAttr(value) { return escapeHtml(value); }
+
+function playChannel(channel) {
+  const video = $("video");
+  if (!video) return;
+
+  stopPlayback();
+
+  if ($("currentTitle")) {
+    $("currentTitle").textContent = channel.name;
+  }
+
+  const logo = $("currentLogo");
+  if (logo) {
+    logo.src = channel.logo || "";
+    logo.classList.toggle("oculto", !channel.logo);
+  }
+
+  $("videoPlaceholder")?.classList.add("oculto");
+  video.classList.remove("oculto");
+
+  if (window.Hls && Hls.isSupported()) {
+    hls = new Hls({
+      enableWorker: true,
+      lowLatencyMode: true
+    });
+
+    hls.loadSource(channel.url);
+    hls.attachMedia(video);
+
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      video.play().catch(() => {
+        showToast("Toque no vídeo para iniciar a reprodução.");
+      });
+    });
+
+    hls.on(Hls.Events.ERROR, (_event, data) => {
+      if (data.fatal) {
+        showToast("Não foi possível reproduzir este canal.");
+        stopPlayback();
+      }
+    });
+  } else {
+    video.src = channel.url;
+    video.play().catch(() => {
+      showToast("Toque no vídeo para iniciar a reprodução.");
+    });
+  }
+}
+
+function logout() {
+  stopPlayback();
+
+  token = null;
+  channels = [];
+  categories = [];
+  activeCategory = "__all__";
+
+  if ($("password")) $("password").value = "";
+  if ($("username")) $("username").value = "";
+
+  if ($("channelGrid")) $("channelGrid").replaceChildren();
+  if ($("categoryNav")) $("categoryNav").replaceChildren();
+
+  $("video")?.classList.add("oculto");
+  $("videoPlaceholder")?.classList.remove("oculto");
+
+  setLoggedIn(false);
+  showLoginError("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const password = $("password");
+  const togglePassword = $("togglePassword");
+
+  togglePassword?.addEventListener("click", () => {
+    if (!password) return;
+    password.type = password.type === "password" ? "text" : "password";
+  });
+
+  $("loginForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    showLoginError("");
+
+    const username = $("username")?.value.trim();
+    const pass = password?.value;
+
+    if (!username || !pass) {
+      showLoginError("Informe seu usuário e sua senha.");
+      return;
+    }
+
+    const submitButton = $("loginForm").querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+      await login(username, pass);
+    } catch (error) {
+      token = null;
+      showLoginError(error.message || "Não foi possível entrar.");
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+
+  $("logoutBtn")?.addEventListener("click", logout);
+
+  $("reloadBtn")?.addEventListener("click", async () => {
+    if (!token) return;
+
+    try {
+      await loadLibrary();
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+
+  $("searchInput")?.addEventListener("input", renderChannels);
+});
+    
