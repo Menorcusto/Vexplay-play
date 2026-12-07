@@ -1,0 +1,11 @@
+{
+  "appName": "Vexplay Player",
+  "users": [
+    {
+      "username": "demo",
+      "password": "123456",
+      "displayName": "Cliente demonstração",
+      "playlistUrl": "COLE_AQUI_A_URL_DA_LISTA_M3U_OU_M3U8"
+    }
+  ]
+}
