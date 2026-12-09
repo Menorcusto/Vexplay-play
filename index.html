@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14"><title>Vexplay Play</title>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#2588ff;--purple:#8b5cf6;--muted:#9aa8bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#17244a 0,transparent 38%),var(--bg);color:#fff;font:15px Arial,sans-serif;min-height:100vh}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;object-fit:contain}.brand{font-size:21px;font-weight:800;letter-spacing:.4px}
+main{max-width:1100px;margin:28px auto;padding:0 16px}.panel{background:rgba(17,24,39,.96);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 40px #0005}
+h1{font-size:22px;margin:0 0 8px}p{color:var(--muted);line-height:1.5}
+input,button{width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:#fff;font-size:15px;margin-top:10px}
+button{border:0;background:linear-gradient(100deg,var(--blue),var(--purple));font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.hidden{display:none!important}.status{min-height:22px;color:#a9c7ff;margin-top:10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar button{width:auto;padding:10px 15px;margin:0}
+#catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1220;cursor:pointer;min-height:48px}.item:hover{border-color:var(--blue)}
+video{width:100%;max-height:60vh;background:#000;border-radius:12px;margin-top:16px}
+.small{font-size:12px;color:var(--muted)}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(min-width:700px){.login-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header><img class="logo" src="assets/vexplay-logo.png" alt="Vexplay" onerror="this.style.display='none'"><div class="brand">VEXPLAY PLAY</div></header>
+<main>
+<section id="login" class="panel">
+<h1>Entrar no Vexplay</h1><p>Entre com o usuário e a senha fornecidos pelo suporte.</p>
+<form id="loginForm"><div class="login-grid">
+<input id="username" autocomplete="username" placeholder="Usuário" required>
+<input id="password" type="password" autocomplete="current-password" placeholder="Senha" required>
+</div><button id="loginBtn" type="submit">Entrar</button></form>
+<div id="loginStatus" class="status" role="status"></div>
+</section>
+<section id="app" class="panel hidden">
+<div class="topline"><div><h1>Minha programação</h1><p id="welcome">Escolha uma categoria.</p></div><button id="logoutBtn" style="width:auto">Sair</button></div>
+<div class="toolbar"><button data-kind="live">TV ao vivo</button><button data-kind="movie">Filmes</button><button data-kind="series">Séries</button></div>
+<div id="catalog"></div><video id="video" controls playsinline class="hidden"></video><div id="appStatus" class="status"></div>
+</section>
+</main>
+<script>
+const API_BASE = ""; // O frontend e o Worker devem estar no mesmo domínio.
+let token = "";
+const $ = id => document.getElementById(id);
+async function api(path, body) {
+  const response = await fetch(API_BASE + path, {
+    method: body ? "POST" : "GET",
+    headers: {"Content-Type":"application/json", ...(token ? {"Authorization":"Bearer "+token} : {})},
+    ...(body ? {body:JSON.stringify(body)} : {})
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Erro de comunicação com o servidor.");
+  return data;
+}
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("loginBtn").disabled = true; $("loginStatus").textContent = "Verificando acesso...";
+  try {
+    const result = await api("/api/login", {username:$("username").value.trim(), password:$("password").value});
+    token = result.token;
+    $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+    await loadCategories("live");
+  } catch (error) { $("loginStatus").textContent = error.message; }
+  finally { $("loginBtn").disabled = false; }
+});
+async function loadCategories(kind) {
+  $("catalog").replaceChildren(); $("video").classList.add("hidden"); $("appStatus").textContent = "Carregando categorias...";
+  try {
+    const result = await api("/api/catalog?kind="+encodeURIComponent(kind));
+    const categories = result.categories || [];
+    if (!categories.length) $("catalog").textContent = "Nenhuma categoria encontrada.";
+    categories.forEach(category => {
+      const el = document.createElement("button"); el.className = "item";
+      el.textContent = category.category_name || category.name || "Categoria";
+      el.addEventListener("click", () => loadItems(kind, category.category_id ?? category.id));
+      $("catalog").appendChild(el);
+    });
+    $("appStatus").textContent = "Selecione uma categoria.";
+  } catch (error) { $("appStatus").textContent = error.message; }
+}
+async function loadItems(kind, categoryId) {
+  $("catalog").replaceChildren(); $("appStatus").textContent = "Carregando conteúdo...";
+  try {
+    const result = await api("/api/items?kind="+encodeURIComponent(kind)+"&category_id="+encodeURIComponent(categoryId));
+    const items = result.items || [];
+    if (!items.length) $("catalog").textContent = "Nenhum conteúdo nesta categoria.";
+    items.forEach(item => {
+      const el = document.createElement("button"); el.className = "item";
+      el.textContent = item.name || "Conteúdo";
+      el.addEventListener("click", () => playItem(kind, item));
+      $("catalog").appendChild(el);
+    });
+    $("appStatus").textContent = items.length+" item(ns) encontrado(s).";
+  } catch (error) { $("appStatus").textContent = error.message; }
+}
+async function playItem(kind, item) {
+  $("appStatus").textContent = "Preparando reprodução...";
+  try {
+    const result = await api("/api/play", {kind, item});
+    if (!result.url) throw new Error("O servidor não retornou o endereço de reprodução.");
+    const video = $("video"); video.src = result.url; video.classList.remove("hidden");
+    await video.play().catch(() => {});
+    $("appStatus").textContent = "Reproduzindo: "+(item.name || "conteúdo");
+  } catch (error) { $("appStatus").textContent = error.message; }
+}
+document.querySelectorAll("[data-kind]").forEach(button => button.addEventListener("click", () => loadCategories(button.dataset.kind)));
+$("logoutBtn").addEventListener("click", () => {
+  token=""; $("video").pause(); $("video").removeAttribute("src"); $("video").load();
+  $("app").classList.add("hidden"); $("login").classList.remove("hidden"); $("password").value="";
+  $("loginStatus").textContent="Você saiu da sua conta.";
+});
+</script>
+</body></html>
