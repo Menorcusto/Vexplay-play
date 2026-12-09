@@ -1,8 +1,11 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080b14"><title>Vexplay Play</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14">
+<title>Vexplay Play</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
 :root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#2588ff;--purple:#8b5cf6;--muted:#9aa8bd}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#17244a 0,transparent 38%),var(--bg);color:#fff;font:15px Arial,sans-serif;min-height:100vh}
@@ -15,7 +18,7 @@ button{border:0;background:linear-gradient(100deg,var(--blue),var(--purple));fon
 button:disabled{opacity:.55;cursor:wait}.hidden{display:none!important}.status{min-height:22px;color:#a9c7ff;margin-top:10px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar button{width:auto;padding:10px 15px;margin:0}
 #catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1220;cursor:pointer;min-height:48px}.item:hover{border-color:var(--blue)}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1220;cursor:pointer;min-height:48px;text-align:left}.item:hover{border:1px solid var(--blue)}
 video{width:100%;max-height:60vh;background:#000;border-radius:12px;margin-top:16px}
 .small{font-size:12px;color:var(--muted)}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media(min-width:700px){.login-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
@@ -39,9 +42,11 @@ video{width:100%;max-height:60vh;background:#000;border-radius:12px;margin-top:1
 </section>
 </main>
 <script>
-const API_BASE = ""; // O frontend e o Worker devem estar no mesmo domínio.
+const API_BASE = "https://vexplay-play-api.p2piptvplus.workers.dev";
 let token = "";
+let hlsInstance = null;
 const $ = id => document.getElementById(id);
+
 async function api(path, body) {
   const response = await fetch(API_BASE + path, {
     method: body ? "POST" : "GET",
@@ -52,62 +57,150 @@ async function api(path, body) {
   if (!response.ok) throw new Error(data.error || "Erro de comunicação com o servidor.");
   return data;
 }
+
+function stopPlayer() {
+  const video = $("video");
+  if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  video.classList.add("hidden");
+}
+
+function showItems(items, kind) {
+  $("catalog").replaceChildren();
+  if (!items.length) $("catalog").textContent = "Nenhum conteúdo encontrado.";
+  items.forEach(item => {
+    const el = document.createElement("button");
+    el.className = "item";
+    el.textContent = item.name || "Conteúdo";
+    el.addEventListener("click", () => {
+      if (kind === "series") loadEpisodes(item);
+      else playItem(kind, item);
+    });
+    $("catalog").appendChild(el);
+  });
+}
+
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
-  $("loginBtn").disabled = true; $("loginStatus").textContent = "Verificando acesso...";
+  $("loginBtn").disabled = true;
+  $("loginStatus").textContent = "Verificando acesso...";
   try {
-    const result = await api("/api/login", {username:$("username").value.trim(), password:$("password").value});
+    const result = await api("/api/login", {
+      username: $("username").value.trim(),
+      password: $("password").value
+    });
     token = result.token;
-    $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+    $("login").classList.add("hidden");
+    $("app").classList.remove("hidden");
     await loadCategories("live");
-  } catch (error) { $("loginStatus").textContent = error.message; }
-  finally { $("loginBtn").disabled = false; }
+  } catch (error) {
+    $("loginStatus").textContent = error.message;
+  } finally {
+    $("loginBtn").disabled = false;
+  }
 });
+
 async function loadCategories(kind) {
-  $("catalog").replaceChildren(); $("video").classList.add("hidden"); $("appStatus").textContent = "Carregando categorias...";
+  stopPlayer();
+  $("catalog").replaceChildren();
+  $("appStatus").textContent = "Carregando categorias...";
   try {
-    const result = await api("/api/catalog?kind="+encodeURIComponent(kind));
+    const result = await api("/api/catalog?kind=" + encodeURIComponent(kind));
     const categories = result.categories || [];
     if (!categories.length) $("catalog").textContent = "Nenhuma categoria encontrada.";
     categories.forEach(category => {
-      const el = document.createElement("button"); el.className = "item";
+      const el = document.createElement("button");
+      el.className = "item";
       el.textContent = category.category_name || category.name || "Categoria";
       el.addEventListener("click", () => loadItems(kind, category.category_id ?? category.id));
       $("catalog").appendChild(el);
     });
     $("appStatus").textContent = "Selecione uma categoria.";
-  } catch (error) { $("appStatus").textContent = error.message; }
+  } catch (error) {
+    $("appStatus").textContent = error.message;
+  }
 }
+
 async function loadItems(kind, categoryId) {
-  $("catalog").replaceChildren(); $("appStatus").textContent = "Carregando conteúdo...";
+  stopPlayer();
+  $("catalog").replaceChildren();
+  $("appStatus").textContent = "Carregando conteúdo...";
   try {
-    const result = await api("/api/items?kind="+encodeURIComponent(kind)+"&category_id="+encodeURIComponent(categoryId));
-    const items = result.items || [];
-    if (!items.length) $("catalog").textContent = "Nenhum conteúdo nesta categoria.";
-    items.forEach(item => {
-      const el = document.createElement("button"); el.className = "item";
-      el.textContent = item.name || "Conteúdo";
-      el.addEventListener("click", () => playItem(kind, item));
+    const result = await api("/api/items?kind=" + encodeURIComponent(kind) + "&category_id=" + encodeURIComponent(categoryId));
+    showItems(result.items || [], kind);
+    $("appStatus").textContent = (result.items || []).length + " item(ns) encontrado(s).";
+  } catch (error) {
+    $("appStatus").textContent = error.message;
+  }
+}
+
+async function loadEpisodes(series) {
+  stopPlayer();
+  $("catalog").replaceChildren();
+  $("appStatus").textContent = "Carregando episódios...";
+  try {
+    const result = await api("/api/series?id=" + encodeURIComponent(series.series_id ?? series.id));
+    const episodesBySeason = result.info?.episodes || {};
+    const episodes = Object.values(episodesBySeason).flat();
+    if (!episodes.length) {
+      $("catalog").textContent = "Nenhum episódio disponível.";
+      $("appStatus").textContent = "";
+      return;
+    }
+    episodes.forEach((episode, index) => {
+      const el = document.createElement("button");
+      el.className = "item";
+      const season = episode.season ? "T" + episode.season + " · " : "";
+      el.textContent = season + (episode.title || episode.name || ("Episódio " + (index + 1)));
+      el.addEventListener("click", () => playItem("series", episode));
       $("catalog").appendChild(el);
     });
-    $("appStatus").textContent = items.length+" item(ns) encontrado(s).";
-  } catch (error) { $("appStatus").textContent = error.message; }
+    $("appStatus").textContent = episodes.length + " episódio(s) encontrado(s).";
+  } catch (error) {
+    $("appStatus").textContent = error.message;
+  }
 }
+
 async function playItem(kind, item) {
   $("appStatus").textContent = "Preparando reprodução...";
   try {
     const result = await api("/api/play", {kind, item});
     if (!result.url) throw new Error("O servidor não retornou o endereço de reprodução.");
-    const video = $("video"); video.src = result.url; video.classList.remove("hidden");
+    const video = $("video");
+    stopPlayer();
+    video.classList.remove("hidden");
+    const url = result.url;
+    if (window.Hls && Hls.isSupported() && !video.canPlayType("application/vnd.apple.mpegurl")) {
+      hlsInstance = new Hls({enableWorker:true, lowLatencyMode:true});
+      hlsInstance.loadSource(url);
+      hlsInstance.attachMedia(video);
+      hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+        if (data.fatal) $("appStatus").textContent = "Falha ao reproduzir. Verifique sua conexão ou tente novamente.";
+      });
+    } else {
+      video.src = url;
+    }
     await video.play().catch(() => {});
-    $("appStatus").textContent = "Reproduzindo: "+(item.name || "conteúdo");
-  } catch (error) { $("appStatus").textContent = error.message; }
+    $("appStatus").textContent = "Reproduzindo: " + (item.name || item.title || "conteúdo");
+  } catch (error) {
+    $("appStatus").textContent = error.message;
+  }
 }
-document.querySelectorAll("[data-kind]").forEach(button => button.addEventListener("click", () => loadCategories(button.dataset.kind)));
+
+document.querySelectorAll("[data-kind]").forEach(button => {
+  button.addEventListener("click", () => loadCategories(button.dataset.kind));
+});
+
 $("logoutBtn").addEventListener("click", () => {
-  token=""; $("video").pause(); $("video").removeAttribute("src"); $("video").load();
-  $("app").classList.add("hidden"); $("login").classList.remove("hidden"); $("password").value="";
-  $("loginStatus").textContent="Você saiu da sua conta.";
+  token = "";
+  stopPlayer();
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("password").value = "";
+  $("loginStatus").textContent = "Você saiu da sua conta.";
 });
 </script>
-</body></html>
+</body>
+</html>
