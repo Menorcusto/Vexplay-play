@@ -1,206 +1,54 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080b14">
-<title>Vexplay Play</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d1b"><title>Vexplay Play</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18"></script>
 <style>
-:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#2588ff;--purple:#8b5cf6;--muted:#9aa8bd}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#17244a 0,transparent 38%),var(--bg);color:#fff;font:15px Arial,sans-serif;min-height:100vh}
-header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
-.logo{width:44px;height:44px;object-fit:contain}.brand{font-size:21px;font-weight:800;letter-spacing:.4px}
-main{max-width:1100px;margin:28px auto;padding:0 16px}.panel{background:rgba(17,24,39,.96);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 40px #0005}
-h1{font-size:22px;margin:0 0 8px}p{color:var(--muted);line-height:1.5}
-input,button{width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:#fff;font-size:15px;margin-top:10px}
-button{border:0;background:linear-gradient(100deg,var(--blue),var(--purple));font-weight:700;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}.hidden{display:none!important}.status{min-height:22px;color:#a9c7ff;margin-top:10px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar button{width:auto;padding:10px 15px;margin:0}
-#catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1220;cursor:pointer;min-height:48px;text-align:left}.item:hover{border:1px solid var(--blue)}
-video{width:100%;max-height:60vh;background:#000;border-radius:12px;margin-top:16px}
-.small{font-size:12px;color:var(--muted)}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-@media(min-width:700px){.login-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+:root{--bg:#080d1b;--panel:#121c30;--line:#293b5a;--blue:#2688ff;--purple:#8955f5;--txt:#f6f8ff;--muted:#a3b1c9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#1b2e59 0,transparent 35%),var(--bg);color:var(--txt);font:15px system-ui,Arial,sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+header{height:66px;position:sticky;top:0;z-index:5;background:#080d1bee;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff16;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(15px,4vw,50px)}.brand{font-weight:950;letter-spacing:1px;font-size:20px;background:linear-gradient(100deg,#fff,#a7caff,#c0a0ff);background-clip:text;color:transparent}.brand img{width:35px;height:35px;object-fit:contain;vertical-align:middle;margin-right:8px}
+main{max-width:1400px;margin:auto;padding:24px clamp(14px,3vw,40px) 55px}.panel{background:linear-gradient(145deg,#142039,#0e1728);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px #0005}
+.login{max-width:440px;margin:7vh auto;padding:28px}.login h1{font-size:26px;margin:0 0 8px}.muted{color:var(--muted);line-height:1.5}.field{width:100%;padding:15px;margin-top:13px;border-radius:11px;border:1px solid #304361;background:#091222;color:white;outline:none}.field:focus{border-color:var(--blue)}.primary{border:0;border-radius:11px;padding:14px 20px;background:linear-gradient(100deg,var(--blue),var(--purple));color:white;font-weight:850}.wide{width:100%;margin-top:15px}.status{color:#b9d1ff;font-size:13px;line-height:1.5;min-height:20px;margin-top:12px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.nav button,.chip{border:1px solid #304361;background:#111c30;color:#c9d6eb;border-radius:30px;padding:10px 17px;font-weight:750}.nav button.active,.chip.active,.nav button:hover,.chip:hover{background:linear-gradient(100deg,#176fdb,#7048d1);border-color:transparent;color:#fff}
+.hero{min-height:280px;border-radius:20px;border:1px solid #354968;margin-bottom:25px;padding:clamp(24px,4vw,45px);display:flex;align-items:end;background:linear-gradient(90deg,#0a1222 0%,#0a1222dc 42%,#0a122255 100%),linear-gradient(0deg,#0a1222 0%,transparent 65%),url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=80') center/cover}.hero div{max-width:540px}.eyebrow{color:#9fc7ff;font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(29px,4vw,44px);line-height:1.08;margin:10px 0}.hero p{color:#c1cde0;line-height:1.5}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:23px 0 13px}.head h2{font-size:20px;margin:0}.search{width:min(330px,100%);background:#0b1425;border:1px solid #304361;border-radius:11px;color:white;padding:11px 13px}.categories{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.card{padding:0;border:1px solid #2b3c59;border-radius:12px;background:#101a2d;color:white;text-align:left;overflow:hidden;transition:.18s}.card:hover{transform:translateY(-3px);border-color:#5794ed}.poster{aspect-ratio:2/3;background:linear-gradient(140deg,#263d67,#101728);display:grid;place-items:center;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover}.poster span{font-size:30px;color:#a9c3ec}.card strong{display:block;padding:10px;font-size:13px;line-height:1.35;min-height:52px}
+.channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}.channel{display:flex;align-items:center;gap:11px;text-align:left;padding:12px;background:#111c30;border:1px solid #2c3e5d;border-radius:12px;color:#fff;min-height:70px}.channel:hover{border-color:#4d91f0;background:#162743}.channel img{width:42px;height:42px;object-fit:contain;border-radius:8px;background:#091222;padding:4px}.channel b{font-size:13px}
+.player{margin-top:25px;padding:14px}.player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.player-head button{background:#17243b;border:1px solid #3a4d6b;color:white;border-radius:9px;padding:9px 13px}.screen{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;max-height:70vh}.screen video{width:100%;height:100%;display:block;object-fit:contain;background:#000}.empty{padding:26px;border:1px dashed #3a4c69;border-radius:12px;color:var(--muted);text-align:center}.foot{text-align:center;color:#74849e;font-size:12px;margin-top:35px}
+@media(max-width:600px){header{height:58px}.brand{font-size:17px}.hero{min-height:230px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.channels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.channel{padding:9px;gap:8px}.channel img{width:34px;height:34px}.channel b{font-size:11px}.head{align-items:flex-start;flex-direction:column}.search{width:100%}.login{margin:4vh auto;padding:22px}}
 </style>
 </head>
 <body>
-<header><img class="logo" src="assets/vexplay-logo.png" alt="Vexplay" onerror="this.style.display='none'"><div class="brand">VEXPLAY PLAY</div></header>
+<header><div class="brand"><img src="assets/vexplay-logo.png" onerror="this.style.display='none'" alt="">VEXPLAY PLAY</div><span id="connected" class="muted"></span></header>
 <main>
-<section id="login" class="panel">
-<h1>Entrar no Vexplay</h1><p>Entre com o usuário e a senha fornecidos pelo suporte.</p>
-<form id="loginForm"><div class="login-grid">
-<input id="username" autocomplete="username" placeholder="Usuário" required>
-<input id="password" type="password" autocomplete="current-password" placeholder="Senha" required>
-</div><button id="loginBtn" type="submit">Entrar</button></form>
-<div id="loginStatus" class="status" role="status"></div>
+<section id="login" class="panel login">
+  <h1>Bem-vindo ao Vexplay</h1><p class="muted">Entre com seu usuário e senha para acessar sua programação.</p>
+  <form id="loginForm"><input id="username" class="field" placeholder="Usuário" autocomplete="username" required><input id="password" class="field" type="password" placeholder="Senha" autocomplete="current-password" required><button id="loginBtn" class="primary wide">Entrar</button></form>
+  <div id="loginStatus" class="status"></div>
 </section>
-<section id="app" class="panel hidden">
-<div class="topline"><div><h1>Minha programação</h1><p id="welcome">Escolha uma categoria.</p></div><button id="logoutBtn" style="width:auto">Sair</button></div>
-<div class="toolbar"><button data-kind="live">TV ao vivo</button><button data-kind="movie">Filmes</button><button data-kind="series">Séries</button></div>
-<div id="catalog"></div><video id="video" controls playsinline class="hidden"></video><div id="appStatus" class="status"></div>
+<section id="app" class="hidden">
+  <nav class="nav"><button class="active" data-kind="live">TV ao vivo</button><button data-kind="movie">Filmes</button><button data-kind="series">Séries</button><button id="logout" style="margin-left:auto">Sair</button></nav>
+  <section class="hero"><div><div class="eyebrow">Sua diversão sem limites</div><h1>Entretenimento em um só lugar.</h1><p>Explore canais, filmes e séries em uma experiência mais organizada.</p><button class="primary" id="explore">Explorar programação</button></div></section>
+  <div class="head"><h2 id="title">TV ao vivo</h2><input id="search" class="search" type="search" placeholder="Buscar canal, filme ou série"></div>
+  <div id="categories" class="categories"></div><div id="catalog" class="channels"></div><div id="status" class="status"></div>
+  <section id="player" class="panel player hidden"><div class="player-head"><b id="playing">Reproduzindo</b><button id="close">Fechar player</button></div><div class="screen"><video id="video" controls playsinline preload="metadata"></video></div><div id="playerStatus" class="status"></div></section>
 </section>
+<div class="foot">Vexplay Play</div>
 </main>
 <script>
-const API_BASE = "https://vexplay-play-api.p2piptvplus.workers.dev";
-let token = "";
-let hlsInstance = null;
-const $ = id => document.getElementById(id);
-
-async function api(path, body) {
-  const response = await fetch(API_BASE + path, {
-    method: body ? "POST" : "GET",
-    headers: {"Content-Type":"application/json", ...(token ? {"Authorization":"Bearer "+token} : {})},
-    ...(body ? {body:JSON.stringify(body)} : {})
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Erro de comunicação com o servidor.");
-  return data;
-}
-
-function stopPlayer() {
-  const video = $("video");
-  if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-  video.pause();
-  video.removeAttribute("src");
-  video.load();
-  video.classList.add("hidden");
-}
-
-function showItems(items, kind) {
-  $("catalog").replaceChildren();
-  if (!items.length) $("catalog").textContent = "Nenhum conteúdo encontrado.";
-  items.forEach(item => {
-    const el = document.createElement("button");
-    el.className = "item";
-    el.textContent = item.name || "Conteúdo";
-    el.addEventListener("click", () => {
-      if (kind === "series") loadEpisodes(item);
-      else playItem(kind, item);
-    });
-    $("catalog").appendChild(el);
-  });
-}
-
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  $("loginBtn").disabled = true;
-  $("loginStatus").textContent = "Verificando acesso...";
-  try {
-    const result = await api("/api/login", {
-      username: $("username").value.trim(),
-      password: $("password").value
-    });
-    token = result.token;
-    $("login").classList.add("hidden");
-    $("app").classList.remove("hidden");
-    await loadCategories("live");
-  } catch (error) {
-    $("loginStatus").textContent = error.message;
-  } finally {
-    $("loginBtn").disabled = false;
-  }
-});
-
-async function loadCategories(kind) {
-  stopPlayer();
-  $("catalog").replaceChildren();
-  $("appStatus").textContent = "Carregando categorias...";
-  try {
-    const result = await api("/api/catalog?kind=" + encodeURIComponent(kind));
-    const categories = result.categories || [];
-    if (!categories.length) $("catalog").textContent = "Nenhuma categoria encontrada.";
-    categories.forEach(category => {
-      const el = document.createElement("button");
-      el.className = "item";
-      el.textContent = category.category_name || category.name || "Categoria";
-      el.addEventListener("click", () => loadItems(kind, category.category_id ?? category.id));
-      $("catalog").appendChild(el);
-    });
-    $("appStatus").textContent = "Selecione uma categoria.";
-  } catch (error) {
-    $("appStatus").textContent = error.message;
-  }
-}
-
-async function loadItems(kind, categoryId) {
-  stopPlayer();
-  $("catalog").replaceChildren();
-  $("appStatus").textContent = "Carregando conteúdo...";
-  try {
-    const result = await api("/api/items?kind=" + encodeURIComponent(kind) + "&category_id=" + encodeURIComponent(categoryId));
-    showItems(result.items || [], kind);
-    $("appStatus").textContent = (result.items || []).length + " item(ns) encontrado(s).";
-  } catch (error) {
-    $("appStatus").textContent = error.message;
-  }
-}
-
-async function loadEpisodes(series) {
-  stopPlayer();
-  $("catalog").replaceChildren();
-  $("appStatus").textContent = "Carregando episódios...";
-  try {
-    const result = await api("/api/series?id=" + encodeURIComponent(series.series_id ?? series.id));
-    const episodesBySeason = result.info?.episodes || {};
-    const episodes = Object.values(episodesBySeason).flat();
-    if (!episodes.length) {
-      $("catalog").textContent = "Nenhum episódio disponível.";
-      $("appStatus").textContent = "";
-      return;
-    }
-    episodes.forEach((episode, index) => {
-      const el = document.createElement("button");
-      el.className = "item";
-      const season = episode.season ? "T" + episode.season + " · " : "";
-      el.textContent = season + (episode.title || episode.name || ("Episódio " + (index + 1)));
-      el.addEventListener("click", () => playItem("series", episode));
-      $("catalog").appendChild(el);
-    });
-    $("appStatus").textContent = episodes.length + " episódio(s) encontrado(s).";
-  } catch (error) {
-    $("appStatus").textContent = error.message;
-  }
-}
-
-async function playItem(kind, item) {
-  $("appStatus").textContent = "Preparando reprodução...";
-  try {
-    const result = await api("/api/play", {kind, item});
-    if (!result.url) throw new Error("O servidor não retornou o endereço de reprodução.");
-    const video = $("video");
-    stopPlayer();
-    video.classList.remove("hidden");
-    const url = result.url;
-    if (window.Hls && Hls.isSupported() && !video.canPlayType("application/vnd.apple.mpegurl")) {
-      hlsInstance = new Hls({enableWorker:true, lowLatencyMode:true});
-      hlsInstance.loadSource(url);
-      hlsInstance.attachMedia(video);
-      hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) $("appStatus").textContent = "Falha ao reproduzir. Verifique sua conexão ou tente novamente.";
-      });
-    } else {
-      video.src = url;
-    }
-    await video.play().catch(() => {});
-    $("appStatus").textContent = "Reproduzindo: " + (item.name || item.title || "conteúdo");
-  } catch (error) {
-    $("appStatus").textContent = error.message;
-  }
-}
-
-document.querySelectorAll("[data-kind]").forEach(button => {
-  button.addEventListener("click", () => loadCategories(button.dataset.kind));
-});
-
-$("logoutBtn").addEventListener("click", () => {
-  token = "";
-  stopPlayer();
-  $("app").classList.add("hidden");
-  $("login").classList.remove("hidden");
-  $("password").value = "";
-  $("loginStatus").textContent = "Você saiu da sua conta.";
-});
+const API="https://vexplay-play-api.p2piptvplus.workers.dev", $=id=>document.getElementById(id);
+let token="",kind="live",items=[],hls=null,fallback=[],activeItem=null;
+async function call(path,body){const r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error((d.error||"Falha de comunicação.")+(d.diagnostic?" Detalhe: "+d.diagnostic:""));return d}
+function stop(){if(hls){hls.destroy();hls=null}const v=$("video");v.pause();v.removeAttribute("src");v.load();fallback=[];activeItem=null;$("player").classList.add("hidden")}
+function switchKind(k){kind=k;document.querySelectorAll("[data-kind]").forEach(b=>b.classList.toggle("active",b.dataset.kind===k));$("title").textContent={live:"TV ao vivo",movie:"Filmes",series:"Séries"}[k];$("search").value="";loadCategories()}
+async function loadCategories(){stop();$("categories").replaceChildren();$("catalog").replaceChildren();$("catalog").className=kind==="live"?"channels":"grid";$("status").textContent="Carregando categorias...";try{const d=await call("/api/catalog?kind="+kind),cats=d.categories||[];const add=(label,id,active=false)=>{const b=document.createElement("button");b.className="chip"+(active?" active":"");b.textContent=label;b.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");loadItems(id)};$("categories").appendChild(b)};add("Todos","",true);cats.forEach(c=>add(c.category_name||c.name||"Categoria",c.category_id??c.id));await loadItems("")}catch(e){$("status").textContent=e.message}}
+async function loadItems(cat){stop();$("catalog").replaceChildren();$("status").textContent="Carregando programação...";try{const d=await call("/api/items?kind="+kind+(cat?"&category_id="+encodeURIComponent(cat):""));items=d.items||[];render(items);$("status").textContent=items.length+" conteúdo(s) encontrado(s)."}catch(e){$("status").textContent=e.message}}
+function render(list){$("catalog").replaceChildren();$("catalog").className=kind==="live"?"channels":"grid";if(!list.length){$("catalog").innerHTML='<div class="empty">Nenhum conteúdo encontrado.</div>';return}list.forEach(item=>{const b=document.createElement("button");if(kind==="live"){b.className="channel";const im=document.createElement("img");im.src=item.stream_icon||"";im.onerror=()=>im.style.visibility="hidden";const name=document.createElement("b");name.textContent=item.name||"Canal";b.append(im,name)}else{b.className="card";const p=document.createElement("div");p.className="poster";const im=document.createElement("img");im.src=item.stream_icon||item.cover||item.movie_image||"";im.onerror=()=>{im.remove();p.innerHTML="<span>▶</span>"};p.append(im);const name=document.createElement("strong");name.textContent=item.name||item.title||"Conteúdo";b.append(p,name)}b.onclick=()=>kind==="series"?episodes(item):playItem(item);$("catalog").append(b)})}
+async function episodes(series){stop();$("status").textContent="Carregando episódios...";try{const d=await call("/api/series?id="+encodeURIComponent(series.series_id??series.id)),eps=Object.values(d.info?.episodes||{}).flat();if(!eps.length){$("status").textContent="Nenhum episódio disponível.";return}kind="series";render(eps);$("status").textContent=eps.length+" episódio(s) disponíveis."}catch(e){$("status").textContent=e.message}}
+async function source(url,canFallback=true){const v=$("video");if(hls){hls.destroy();hls=null}v.pause();v.removeAttribute("src");v.load();if(window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30});hls.loadSource(url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,async(_,d)=>{if(d.fatal){if(canFallback&&fallback.length){$("playerStatus").textContent="Tentando formato alternativo...";await source(fallback.shift(),false)}else $("playerStatus").textContent="Não foi possível reproduzir. Tente outro canal ou conteúdo."}})}else v.src=url;try{await v.play()}catch{$("playerStatus").textContent="Toque em ▶ no player para iniciar."}}
+async function playItem(item){stop();activeItem=item;$("player").classList.remove("hidden");$("playing").textContent=item.name||item.title||"Reproduzindo";$("playerStatus").textContent="Preparando reprodução...";$("player").scrollIntoView({behavior:"smooth",block:"center"});try{const d=await call("/api/play",{kind,item});fallback=d.fallbackUrls||[];await source(d.url,true);$("playerStatus").textContent="Reproduzindo: "+(item.name||item.title||"conteúdo")}catch(e){$("playerStatus").textContent=e.message}}
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginStatus").textContent="Validando acesso...";try{const r=await fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("username").value.trim(),password:$("password").value})}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error((d.error||"Não foi possível entrar.")+(d.diagnostic?" Detalhe: "+d.diagnostic:""));token=d.token;$("login").classList.add("hidden");$("app").classList.remove("hidden");$("connected").textContent="Conectado";switchKind("live")}catch(e){$("loginStatus").textContent=e.message}finally{$("loginBtn").disabled=false}};
+document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>switchKind(b.dataset.kind));$("explore").onclick=()=>$("title").scrollIntoView({behavior:"smooth"});$("search").oninput=e=>{const q=e.target.value.toLocaleLowerCase("pt-BR");render(items.filter(x=>String(x.name||x.title||"").toLocaleLowerCase("pt-BR").includes(q)))};$("close").onclick=stop;$("logout").onclick=()=>{stop();token="";$("app").classList.add("hidden");$("login").classList.remove("hidden");$("connected").textContent="";$("password").value="";$("loginStatus").textContent="Você saiu da sua conta."};
 </script>
-</body>
-</html>
+</body></html>
