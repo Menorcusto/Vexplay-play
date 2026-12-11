@@ -2,374 +2,205 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050507">
-<title>Vexplay</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14">
+<title>Vexplay Play</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
-:root{color-scheme:dark;--bg:#050507;--panel:#101014;--panel2:#17171d;--text:#fff;--muted:#a1a1aa;--line:#292930;--orange:#ff5a00;--red:#ff2638;--blue:#00bfff;--purple:#7b2cff}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-body{overflow:hidden}
-button,input{font:inherit}
-button{cursor:pointer}
-#login-screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 35%,#291007 0,#10090a 36%,#050507 72%)}
-.login-box{width:min(100%,390px);padding:30px 26px;background:#101014ed;border:1px solid #ff5a0055;border-radius:20px;text-align:center;box-shadow:0 18px 70px #000b,0 0 36px #ff5a0018}
-.logo-login{width:min(230px,75%);height:145px;object-fit:contain;display:block;margin:0 auto 14px}
-.login-box h1{font-size:1rem;letter-spacing:1.5px;color:#ddd;margin:4px 0 24px}
-.field{position:relative;margin:12px 0}
-.field span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#aaa}
-.field input{width:100%;height:49px;padding:0 14px 0 43px;background:#08080b;border:1px solid #33333b;border-radius:11px;color:#fff;outline:none}
-.field input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff5a0020}
-.primary{width:100%;min-height:48px;border:0;border-radius:11px;color:#fff;font-weight:800;background:linear-gradient(100deg,var(--orange),var(--red));box-shadow:0 5px 22px #ff4d002b}
-.primary:disabled{opacity:.65;cursor:wait}
-.login-help{color:#777;font-size:.8rem;margin:16px 0 0}
-#error{color:#ff8c8c;font-size:.86rem;min-height:20px;margin-top:12px}
-#app{display:none;height:100dvh;min-height:0;flex-direction:column}
-.topbar{height:66px;flex:none;display:flex;align-items:center;gap:20px;padding:0 20px;background:#0b0b0f;border-bottom:1px solid var(--line)}
-.brand img{width:116px;height:48px;object-fit:contain;display:block}
-.nav{display:flex;align-items:center;gap:4px;flex:1;overflow:auto;scrollbar-width:none}
-.nav button{border:0;background:transparent;color:var(--muted);padding:10px 13px;border-radius:9px;white-space:nowrap;font-weight:650}
-.nav button.active,.nav button:hover{color:#fff;background:#ff5a0025}
-.userbox{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.82rem;white-space:nowrap}
-.logout{border:1px solid #34343c;background:#17171d;color:#fff;border-radius:9px;padding:8px 10px}
-.main{display:flex;flex:1;min-height:0;overflow:hidden}
-.sidebar{width:290px;flex:none;background:#0b0b0f;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.side-head{padding:15px 16px;border-bottom:1px solid var(--line);font-weight:750;display:flex;justify-content:space-between;gap:8px}
-.search{margin:10px;padding:11px 12px;border:1px solid #303039;border-radius:9px;background:#08080b;color:#fff;outline:none}
-.categories{overflow:auto;padding:4px 8px 12px}
-.cat{width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#c7c7ce;margin:2px 0}
-.cat:hover,.cat.active{background:#ff5a0025;color:#fff}
-.list{flex:1;overflow:auto;padding:4px 8px 12px}
-.channel{display:flex;align-items:center;gap:10px;padding:9px;border-radius:9px;cursor:pointer;margin:2px 0}
-.channel:hover{background:#ffffff0d}
-.channel.active{background:#ff5a0026;outline:1px solid #ff5a0055}
-.channel img{width:38px;height:38px;object-fit:contain;background:#1a1a20;border-radius:7px;flex:none}
-.channel span{font-size:.9rem;line-height:1.25}
-.player{flex:1;min-width:0;display:flex;flex-direction:column;background:#000}
-.video-wrap{flex:1;min-height:0;position:relative;display:grid;place-items:center;background:#000}
-video{width:100%;height:100%;object-fit:contain;background:#000}
-.now-playing{padding:12px 18px;background:linear-gradient(90deg,#101014,#08080a);border-top:1px solid #222;min-height:66px}
-.now-title{font-weight:750}
-.now-sub{color:var(--muted);font-size:.85rem;margin-top:3px}
-.status{height:29px;flex:none;padding:5px 13px;background:#0b0b0f;border-top:1px solid var(--line);font-size:.76rem;color:#999}
-.empty{margin:auto;text-align:center;color:#777;padding:24px}
-.empty strong{display:block;color:#ddd;font-size:1.15rem;margin-bottom:8px}
-@media(max-width:800px){
- .topbar{height:auto;min-height:58px;padding:7px 10px;gap:8px;flex-wrap:wrap}
- .brand img{width:94px;height:42px}
- .nav{order:3;flex-basis:100%;padding-bottom:3px}
- .nav button{padding:8px 10px;font-size:.78rem}
- .userbox{margin-left:auto;font-size:.72rem}
- .main{flex-direction:column}
- .sidebar{width:100%;height:42%;min-height:155px;border-right:0;border-bottom:1px solid var(--line)}
- .side-head{padding:9px 12px}
- .search{margin:7px}
- .categories{display:flex;overflow:auto;white-space:nowrap;max-height:48px}
- .cat{width:auto;flex:none;padding:8px 10px}
- .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));align-content:start}
- .channel{padding:7px}
- .channel img{width:32px;height:32px}
- .player{min-height:0}
- .now-playing{min-height:56px;padding:8px 12px}
-}
-@media(max-width:420px){.userbox span:first-child{max-width:90px;overflow:hidden;text-overflow:ellipsis}.sidebar{height:39%}}
+:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#2588ff;--purple:#8b5cf6;--muted:#9aa8bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#17244a 0,transparent 38%),var(--bg);color:#fff;font:15px Arial,sans-serif;min-height:100vh}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;object-fit:contain}.brand{font-size:21px;font-weight:800;letter-spacing:.4px}
+main{max-width:1100px;margin:28px auto;padding:0 16px}.panel{background:rgba(17,24,39,.96);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 40px #0005}
+h1{font-size:22px;margin:0 0 8px}p{color:var(--muted);line-height:1.5}
+input,button{width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:#fff;font-size:15px;margin-top:10px}
+button{border:0;background:linear-gradient(100deg,var(--blue),var(--purple));font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.hidden{display:none!important}.status{min-height:22px;color:#a9c7ff;margin-top:10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar button{width:auto;padding:10px 15px;margin:0}
+#catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1220;cursor:pointer;min-height:48px;text-align:left}.item:hover{border:1px solid var(--blue)}
+video{width:100%;max-height:60vh;background:#000;border-radius:12px;margin-top:16px}
+.small{font-size:12px;color:var(--muted)}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(min-width:700px){.login-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 </style>
 </head>
 <body>
-<section id="login-screen">
-  <form class="login-box" id="login-form">
-    <img class="logo-login" src="./assets/vexplay-logo.png" alt="Vexplay">
-    <h1>ENTRE COM SEUS DADOS</h1>
-    <label class="field"><span>👤</span><input id="username" autocomplete="username" placeholder="Usuário" required></label>
-    <label class="field"><span>🔒</span><input id="password" type="password" autocomplete="current-password" placeholder="Senha" required></label>
-    <button class="primary" id="connect" type="submit">CONECTAR</button>
-    <p class="login-help">Use os dados fornecidos pelo seu serviço.</p>
-    <div id="error" role="alert"></div>
-  </form>
+<header><img class="logo" src="assets/vexplay-logo.png" alt="Vexplay" onerror="this.style.display='none'"><div class="brand">VEXPLAY PLAY</div></header>
+<main>
+<section id="login" class="panel">
+<h1>Entrar no Vexplay</h1><p>Entre com o usuário e a senha fornecidos pelo suporte.</p>
+<form id="loginForm"><div class="login-grid">
+<input id="username" autocomplete="username" placeholder="Usuário" required>
+<input id="password" type="password" autocomplete="current-password" placeholder="Senha" required>
+</div><button id="loginBtn" type="submit">Entrar</button></form>
+<div id="loginStatus" class="status" role="status"></div>
 </section>
-
-<section id="app">
-  <header class="topbar">
-    <div class="brand"><img src="./assets/vexplay-logo.png" alt="Vexplay"></div>
-    <nav class="nav" aria-label="Navegação">
-      <button class="active" data-kind="live">CANAIS</button>
-      <button data-kind="movie">FILMES</button>
-      <button data-kind="series">SÉRIES</button>
-    </nav>
-    <div class="userbox"><span id="user-display">Usuário</span><button class="logout" id="logout">Sair ⏻</button></div>
-  </header>
-  <main class="main">
-    <aside class="sidebar">
-      <div class="side-head"><span id="side-title">Canais ao vivo</span><span id="item-count"></span></div>
-      <input class="search" id="filter" type="search" placeholder="Buscar nesta lista..." autocomplete="off">
-      <div class="categories" id="categories"></div>
-      <div class="list" id="items"><div class="empty">Entre para carregar seus conteúdos.</div></div>
-    </aside>
-    <section class="player">
-      <div class="video-wrap">
-        <video id="video" controls playsinline preload="none"></video>
-        <div class="empty" id="player-empty"><strong>VEXPLAY</strong>Selecione um canal ou conteúdo para reproduzir.</div>
-      </div>
-      <div class="now-playing"><div class="now-title" id="current-name">Pronto para assistir</div><div class="now-sub" id="current-info">Sua diversão sem limites</div></div>
-    </section>
-  </main>
-  <footer class="status" id="status">Pronto</footer>
+<section id="app" class="panel hidden">
+<div class="topline"><div><h1>Minha programação</h1><p id="welcome">Escolha uma categoria.</p></div><button id="logoutBtn" style="width:auto">Sair</button></div>
+<div class="toolbar"><button data-kind="live">TV ao vivo</button><button data-kind="movie">Filmes</button><button data-kind="series">Séries</button></div>
+<div id="catalog"></div><video id="video" controls playsinline class="hidden"></video><div id="appStatus" class="status"></div>
 </section>
-
+</main>
 <script>
-(() => {
-  "use strict";
+const API_BASE = "https://vexplay-play-api.p2piptvplus.workers.dev";
+let token = "";
+let hlsInstance = null;
+const $ = id => document.getElementById(id);
 
-  // Informe aqui a URL workers.dev do Worker Vexplay, sem barra no final.
-  // O navegador conversa somente com o Worker; os DNS Xtream ficam no servidor.
-  const API_BASE = "https://vexplay-play-api.p2piptvplus.workers.dev";
-
-  const state = {
-    token: "",
-    username: "",
-    kind: "live",
-    categories: [],
-    items: [],
-    selectedCategory: "all",
-    hls: null,
-    requestId: 0
-  };
-
-  const $ = (id) => document.getElementById(id);
-  const loginScreen = $("login-screen");
-  const app = $("app");
-  const video = $("video");
-
-  function status(message) { $("status").textContent = message; }
-  function apiReady() { return API_BASE.startsWith("https://") && !API_BASE.includes("COLOQUE_AQUI"); }
-
-  async function api(path, options = {}) {
-    if (!apiReady()) throw new Error("Falta configurar a URL do Worker Vexplay no arquivo index.html.");
-    const headers = new Headers(options.headers || {});
-    headers.set("Authorization", "Bearer " + state.token);
-    if (options.body) headers.set("Content-Type", "application/json");
-    const response = await fetch(API_BASE + path, {...options, headers, cache:"no-store"});
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || `Falha na comunicação (${response.status}).`);
-    return payload;
-  }
-
-  function stopPlayback() {
-    if (state.hls) { state.hls.destroy(); state.hls = null; }
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-  }
-
-  function safeText(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  }
-
-  function placeholderLogo() {
-    return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="7" fill="#202027"/><text x="20" y="25" fill="#bbb" font-size="12" text-anchor="middle">TV</text></svg>');
-  }
-
-  $("login-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const username = $("username").value.trim();
-    const password = $("password").value;
-    if (!username || !password) return;
-
-    const button = $("connect");
-    $("error").textContent = "";
-    button.disabled = true;
-    button.textContent = "CONECTANDO...";
-    try {
-      const result = await fetchLogin(username, password);
-      state.token = result.token;
-      state.username = username;
-      $("user-display").textContent = username;
-      loginScreen.style.display = "none";
-      app.style.display = "flex";
-      await loadKind("live");
-    } catch (error) {
-      $("error").textContent = error.message || "Não foi possível conectar.";
-    } finally {
-      button.disabled = false;
-      button.textContent = "CONECTAR";
-    }
+async function api(path, body) {
+  const response = await fetch(API_BASE + path, {
+    method: body ? "POST" : "GET",
+    headers: {"Content-Type":"application/json", ...(token ? {"Authorization":"Bearer "+token} : {})},
+    ...(body ? {body:JSON.stringify(body)} : {})
   });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Erro de comunicação com o servidor.");
+  return data;
+}
 
-  async function fetchLogin(username, password) {
-    if (!apiReady()) throw new Error("Antes de testar, precisamos configurar a URL do Worker Vexplay.");
-    const response = await fetch(API_BASE + "/api/login", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({username, password}), cache:"no-store"
+function stopPlayer() {
+  const video = $("video");
+  if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  video.classList.add("hidden");
+}
+
+function showItems(items, kind) {
+  $("catalog").replaceChildren();
+  if (!items.length) $("catalog").textContent = "Nenhum conteúdo encontrado.";
+  items.forEach(item => {
+    const el = document.createElement("button");
+    el.className = "item";
+    el.textContent = item.name || "Conteúdo";
+    el.addEventListener("click", () => {
+      if (kind === "series") loadEpisodes(item);
+      else playItem(kind, item);
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Usuário/senha inválidos ou servidor indisponível.");
-    return data;
-  }
+    $("catalog").appendChild(el);
+  });
+}
 
-  async function loadKind(kind) {
-    state.kind = kind;
-    state.selectedCategory = "all";
-    state.items = [];
-    state.categories = [];
-    $("filter").value = "";
-    $("side-title").textContent = kind === "live" ? "Canais ao vivo" : kind === "movie" ? "Filmes" : "Séries";
-    $("categories").innerHTML = "";
-    $("items").innerHTML = '<div class="empty">Carregando...</div>';
-    $("item-count").textContent = "";
-    stopPlayback();
-    $("player-empty").style.display = "block";
-    $("current-name").textContent = "Selecione um conteúdo";
-    $("current-info").textContent = "Vexplay";
-
-    const requestId = ++state.requestId;
-    status("Carregando categorias...");
-    try {
-      const data = await api(`/api/catalog?kind=${kind}`);
-      if (requestId !== state.requestId) return;
-      state.categories = Array.isArray(data.categories) ? data.categories : [];
-      renderCategories();
-      await loadItems("all", requestId);
-    } catch (error) {
-      $("items").innerHTML = `<div class="empty">${safeText(error.message)}</div>`;
-      status("Não foi possível carregar a lista.");
-    }
-  }
-
-  function renderCategories() {
-    const host = $("categories");
-    host.innerHTML = "";
-    const all = document.createElement("button");
-    all.className = "cat active";
-    all.textContent = "Todos";
-    all.onclick = () => selectCategory("all");
-    host.appendChild(all);
-    state.categories.forEach(category => {
-      const button = document.createElement("button");
-      button.className = "cat";
-      button.textContent = category.category_name || category.name || "Categoria";
-      button.onclick = () => selectCategory(String(category.category_id ?? category.id));
-      host.appendChild(button);
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("loginBtn").disabled = true;
+  $("loginStatus").textContent = "Verificando acesso...";
+  try {
+    const result = await api("/api/login", {
+      username: $("username").value.trim(),
+      password: $("password").value
     });
+    token = result.token;
+    $("login").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    await loadCategories("live");
+  } catch (error) {
+    $("loginStatus").textContent = error.message;
+  } finally {
+    $("loginBtn").disabled = false;
   }
+});
 
-  async function selectCategory(id) {
-    state.selectedCategory = id;
-    [...$("categories").children].forEach((button, index) => button.classList.toggle("active", index === (id === "all" ? 0 : state.categories.findIndex(c => String(c.category_id ?? c.id) === id) + 1)));
-    await loadItems(id, ++state.requestId);
+async function loadCategories(kind) {
+  stopPlayer();
+  $("catalog").replaceChildren();
+  $("appStatus").textContent = "Carregando categorias...";
+  try {
+    const result = await api("/api/catalog?kind=" + encodeURIComponent(kind));
+    const categories = result.categories || [];
+    if (!categories.length) $("catalog").textContent = "Nenhuma categoria encontrada.";
+    categories.forEach(category => {
+      const el = document.createElement("button");
+      el.className = "item";
+      el.textContent = category.category_name || category.name || "Categoria";
+      el.addEventListener("click", () => loadItems(kind, category.category_id ?? category.id));
+      $("catalog").appendChild(el);
+    });
+    $("appStatus").textContent = "Selecione uma categoria.";
+  } catch (error) {
+    $("appStatus").textContent = error.message;
   }
+}
 
-  async function loadItems(categoryId, requestId) {
-    $("items").innerHTML = '<div class="empty">Carregando conteúdos...</div>';
-    status("Carregando lista...");
-    try {
-      const query = new URLSearchParams({kind:state.kind});
-      if (categoryId !== "all") query.set("category_id", categoryId);
-      const data = await api("/api/items?" + query.toString());
-      if (requestId !== state.requestId) return;
-      state.items = Array.isArray(data.items) ? data.items : [];
-      renderItems();
-      status(`${state.items.length} itens carregados`);
-    } catch (error) {
-      $("items").innerHTML = `<div class="empty">${safeText(error.message)}</div>`;
-      status("Erro ao carregar conteúdos.");
-    }
+async function loadItems(kind, categoryId) {
+  stopPlayer();
+  $("catalog").replaceChildren();
+  $("appStatus").textContent = "Carregando conteúdo...";
+  try {
+    const result = await api("/api/items?kind=" + encodeURIComponent(kind) + "&category_id=" + encodeURIComponent(categoryId));
+    showItems(result.items || [], kind);
+    $("appStatus").textContent = (result.items || []).length + " item(ns) encontrado(s).";
+  } catch (error) {
+    $("appStatus").textContent = error.message;
   }
+}
 
-  function renderItems() {
-    const filter = $("filter").value.trim().toLocaleLowerCase("pt-BR");
-    const filtered = state.items.filter(item => String(item.name || "").toLocaleLowerCase("pt-BR").includes(filter));
-    $("item-count").textContent = filtered.length ? String(filtered.length) : "";
-    const host = $("items");
-    host.innerHTML = "";
-    if (!filtered.length) {
-      host.innerHTML = '<div class="empty">Nenhum conteúdo encontrado.</div>';
+async function loadEpisodes(series) {
+  stopPlayer();
+  $("catalog").replaceChildren();
+  $("appStatus").textContent = "Carregando episódios...";
+  try {
+    const result = await api("/api/series?id=" + encodeURIComponent(series.series_id ?? series.id));
+    const episodesBySeason = result.info?.episodes || {};
+    const episodes = Object.values(episodesBySeason).flat();
+    if (!episodes.length) {
+      $("catalog").textContent = "Nenhum episódio disponível.";
+      $("appStatus").textContent = "";
       return;
     }
-    const fragment = document.createDocumentFragment();
-    filtered.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "channel";
-      row.tabIndex = 0;
-      const img = document.createElement("img");
-      img.loading = "lazy";
-      img.alt = "";
-      img.src = item.stream_icon || item.cover || item.movie_image || placeholderLogo();
-      img.onerror = () => { img.onerror = null; img.src = placeholderLogo(); };
-      const label = document.createElement("span");
-      label.textContent = item.name || "Sem nome";
-      row.append(img, label);
-      row.addEventListener("click", () => {
-        host.querySelectorAll(".channel").forEach(el => el.classList.remove("active"));
-        row.classList.add("active");
-        playItem(item);
-      });
-      row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.click(); }});
-      fragment.appendChild(row);
+    episodes.forEach((episode, index) => {
+      const el = document.createElement("button");
+      el.className = "item";
+      const season = episode.season ? "T" + episode.season + " · " : "";
+      el.textContent = season + (episode.title || episode.name || ("Episódio " + (index + 1)));
+      el.addEventListener("click", () => playItem("series", episode));
+      $("catalog").appendChild(el);
     });
-    host.appendChild(fragment);
+    $("appStatus").textContent = episodes.length + " episódio(s) encontrado(s).";
+  } catch (error) {
+    $("appStatus").textContent = error.message;
   }
+}
 
-  async function playItem(item) {
-    stopPlayback();
-    $("player-empty").style.display = "none";
-    $("current-name").textContent = item.name || "Reproduzindo";
-    $("current-info").textContent = "Preparando reprodução...";
-    status("Preparando reprodução...");
-    try {
-      const data = await api("/api/play", {
-        method:"POST",
-        body:JSON.stringify({kind:state.kind, id:item.stream_id ?? item.series_id ?? item.id})
+async function playItem(kind, item) {
+  $("appStatus").textContent = "Preparando reprodução...";
+  try {
+    const result = await api("/api/play", {kind, item});
+    if (!result.url) throw new Error("O servidor não retornou o endereço de reprodução.");
+    const video = $("video");
+    stopPlayer();
+    video.classList.remove("hidden");
+    const url = result.url;
+    if (window.Hls && Hls.isSupported() && !video.canPlayType("application/vnd.apple.mpegurl")) {
+      hlsInstance = new Hls({enableWorker:true, lowLatencyMode:true});
+      hlsInstance.loadSource(url);
+      hlsInstance.attachMedia(video);
+      hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+        if (data.fatal) $("appStatus").textContent = "Falha ao reproduzir. Verifique sua conexão ou tente novamente.";
       });
-      if (!data.url) throw new Error("O servidor não retornou o endereço de reprodução.");
-      $("current-info").textContent = "Reprodução disponível";
-      if (window.Hls && Hls.isSupported()) {
-        state.hls = new Hls({enableWorker:true, lowLatencyMode:true, backBufferLength:30, maxBufferLength:30});
-        state.hls.loadSource(data.url);
-        state.hls.attachMedia(video);
-        state.hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {
-          $("current-info").textContent = "Toque em reproduzir para iniciar.";
-        }));
-        state.hls.on(Hls.Events.ERROR, (_event, info) => {
-          if (info.fatal) {
-            $("current-info").textContent = "Falha na transmissão. Tente outro canal.";
-            status("Erro na reprodução.");
-            stopPlayback();
-          }
-        });
-      } else {
-        video.src = data.url;
-        await video.play().catch(() => { $("current-info").textContent = "Toque em reproduzir para iniciar."; });
-      }
-      status("Reproduzindo: " + (item.name || ""));
-    } catch (error) {
-      $("current-info").textContent = error.message;
-      status("Não foi possível iniciar a reprodução.");
+    } else {
+      video.src = url;
     }
+    await video.play().catch(() => {});
+    $("appStatus").textContent = "Reproduzindo: " + (item.name || item.title || "conteúdo");
+  } catch (error) {
+    $("appStatus").textContent = error.message;
   }
+}
 
-  $("filter").addEventListener("input", renderItems);
-  document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => {
-    document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b === button));
-    loadKind(button.dataset.kind);
-  }));
+document.querySelectorAll("[data-kind]").forEach(button => {
+  button.addEventListener("click", () => loadCategories(button.dataset.kind));
+});
 
-  $("logout").addEventListener("click", () => {
-    state.token = "";
-    state.username = "";
-    state.items = [];
-    state.categories = [];
-    ++state.requestId;
-    stopPlayback();
-    app.style.display = "none";
-    loginScreen.style.display = "grid";
-    $("password").value = "";
-    $("username").value = "";
-    $("error").textContent = "";
-    status("Sessão encerrada");
-  });
-})();
+$("logoutBtn").addEventListener("click", () => {
+  token = "";
+  stopPlayer();
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("password").value = "";
+  $("loginStatus").textContent = "Você saiu da sua conta.";
+});
 </script>
 </body>
 </html>
