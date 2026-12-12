@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b14">
 <title>Vexplay Play</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15"></script>
 <style>
 :root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#2588ff;--purple:#8b5cf6;--muted:#9aa8bd}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#17244a 0,transparent 38%),var(--bg);color:#fff;font:15px Arial,sans-serif;min-height:100vh}
@@ -38,20 +38,23 @@ video{width:100%;max-height:60vh;background:#000;border-radius:12px;margin-top:1
 <section id="app" class="panel hidden">
 <div class="topline"><div><h1>Minha programação</h1><p id="welcome">Escolha uma categoria.</p></div><button id="logoutBtn" style="width:auto">Sair</button></div>
 <div class="toolbar"><button data-kind="live">TV ao vivo</button><button data-kind="movie">Filmes</button><button data-kind="series">Séries</button></div>
-<div id="catalog"></div><video id="video" controls playsinline class="hidden"></video><div id="appStatus" class="status"></div>
+<div id="catalog"></div><video id="video" controls playsinline preload="metadata" class="hidden"></video><div id="appStatus" class="status"></div>
 </section>
 </main>
 <script>
+"use strict";
 const API_BASE = "https://vexplay-play-api.p2piptvplus.workers.dev";
 let token = "";
 let hlsInstance = null;
+let playbackRequest = 0;
 const $ = id => document.getElementById(id);
 
 async function api(path, body) {
   const response = await fetch(API_BASE + path, {
     method: body ? "POST" : "GET",
     headers: {"Content-Type":"application/json", ...(token ? {"Authorization":"Bearer "+token} : {})},
-    ...(body ? {body:JSON.stringify(body)} : {})
+    ...(body ? {body:JSON.stringify(body)} : {}),
+    cache:"no-store"
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Erro de comunicação com o servidor.");
@@ -59,6 +62,7 @@ async function api(path, body) {
 }
 
 function stopPlayer() {
+  playbackRequest++;
   const video = $("video");
   if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
   video.pause();
@@ -142,7 +146,7 @@ async function loadEpisodes(series) {
   $("appStatus").textContent = "Carregando episódios...";
   try {
     const result = await api("/api/series?id=" + encodeURIComponent(series.series_id ?? series.id));
-    const episodesBySeason = result.info?.episodes || {};
+    const episodesBySeason = result.info?.episodes || result.episodes || {};
     const episodes = Object.values(episodesBySeason).flat();
     if (!episodes.length) {
       $("catalog").textContent = "Nenhum episódio disponível.";
@@ -164,28 +168,66 @@ async function loadEpisodes(series) {
 }
 
 async function playItem(kind, item) {
+  stopPlayer();
+  const thisRequest = playbackRequest;
   $("appStatus").textContent = "Preparando reprodução...";
   try {
     const result = await api("/api/play", {kind, item});
+    if (thisRequest !== playbackRequest) return;
     if (!result.url) throw new Error("O servidor não retornou o endereço de reprodução.");
+
     const video = $("video");
-    stopPlayer();
     video.classList.remove("hidden");
-    const url = result.url;
-    if (window.Hls && Hls.isSupported() && !video.canPlayType("application/vnd.apple.mpegurl")) {
-      hlsInstance = new Hls({enableWorker:true, lowLatencyMode:true});
-      hlsInstance.loadSource(url);
-      hlsInstance.attachMedia(video);
-      hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) $("appStatus").textContent = "Falha ao reproduzir. Verifique sua conexão ou tente novamente.";
+    video.onerror = () => {
+      if (thisRequest === playbackRequest) {
+        $("appStatus").textContent = "O navegador não conseguiu abrir este formato de vídeo.";
+      }
+    };
+
+    // Canais ao vivo: usar HLS.js para listas .m3u8.
+    // Filmes e episódios: usar reprodução nativa para MP4/MKV e outros arquivos.
+    if (kind === "live" && window.Hls && Hls.isSupported()) {
+      hlsInstance = new Hls({
+        enableWorker: true,
+        lowLatencyMode: false,
+        backBufferLength: 30,
+        maxBufferLength: 30
       });
+      hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
+        if (thisRequest !== playbackRequest) return;
+        if (data.fatal) {
+          $("appStatus").textContent =
+            "Falha na transmissão ao vivo (" + (data.details || data.type || "erro HLS") + ").";
+          if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+        }
+      });
+      hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+        if (thisRequest !== playbackRequest) return;
+        video.play().then(() => {
+          $("appStatus").textContent = "Reproduzindo: " + (item.name || item.title || "canal");
+        }).catch(() => {
+          $("appStatus").textContent = "Transmissão carregada. Toque em ▶ no player para iniciar.";
+        });
+      });
+      hlsInstance.loadSource(result.url);
+      hlsInstance.attachMedia(video);
     } else {
-      video.src = url;
+      // MP4/episódios e navegadores com suporte HLS nativo.
+      video.src = result.url;
+      video.load();
+      try {
+        await video.play();
+        if (thisRequest === playbackRequest) {
+          $("appStatus").textContent = "Reproduzindo: " + (item.name || item.title || "conteúdo");
+        }
+      } catch {
+        if (thisRequest === playbackRequest) {
+          $("appStatus").textContent = "Conteúdo carregado. Toque em ▶ no player para iniciar.";
+        }
+      }
     }
-    await video.play().catch(() => {});
-    $("appStatus").textContent = "Reproduzindo: " + (item.name || item.title || "conteúdo");
   } catch (error) {
-    $("appStatus").textContent = error.message;
+    if (thisRequest === playbackRequest) $("appStatus").textContent = error.message;
   }
 }
 
