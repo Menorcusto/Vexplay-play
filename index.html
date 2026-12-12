@@ -180,24 +180,18 @@ async function playItem(kind, item) {
     video.classList.remove("hidden");
     video.onerror = () => {
       if (thisRequest === playbackRequest) {
-        $("appStatus").textContent = "O navegador não conseguiu abrir este formato de vídeo.";
+        $("appStatus").textContent = "O navegador não conseguiu reproduzir este formato. O teste TS pode não ser compatível com este aparelho.";
       }
     };
 
-    // Canais ao vivo: usar HLS.js para listas .m3u8.
-    // Filmes e episódios: usar reprodução nativa para MP4/MKV e outros arquivos.
-    if (kind === "live" && window.Hls && Hls.isSupported()) {
-      hlsInstance = new Hls({
-        enableWorker: true,
-        lowLatencyMode: false,
-        backBufferLength: 30,
-        maxBufferLength: 30
-      });
+    // Neste teste, canais TS são enviados diretamente ao elemento de vídeo.
+    // HLS.js não deve receber um fluxo TS bruto como se fosse uma playlist M3U8.
+    if (kind === "live" && result.format !== "ts" && window.Hls && Hls.isSupported()) {
+      hlsInstance = new Hls({enableWorker:true, lowLatencyMode:false, backBufferLength:30, maxBufferLength:30});
       hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
         if (thisRequest !== playbackRequest) return;
         if (data.fatal) {
-          $("appStatus").textContent =
-            "Falha na transmissão ao vivo (" + (data.details || data.type || "erro HLS") + ").";
+          $("appStatus").textContent = "Falha na transmissão ao vivo (" + (data.details || data.type || "erro HLS") + ").";
           if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
         }
       });
@@ -212,7 +206,6 @@ async function playItem(kind, item) {
       hlsInstance.loadSource(result.url);
       hlsInstance.attachMedia(video);
     } else {
-      // MP4/episódios e navegadores com suporte HLS nativo.
       video.src = result.url;
       video.load();
       try {
@@ -222,7 +215,9 @@ async function playItem(kind, item) {
         }
       } catch {
         if (thisRequest === playbackRequest) {
-          $("appStatus").textContent = "Conteúdo carregado. Toque em ▶ no player para iniciar.";
+          $("appStatus").textContent = kind === "live"
+            ? "Endereço TS carregado. Se não iniciar, este navegador pode não suportar TS direto."
+            : "Conteúdo carregado. Toque em ▶ no player para iniciar.";
         }
       }
     }
