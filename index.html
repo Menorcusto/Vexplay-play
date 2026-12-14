@@ -5,244 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080b14">
 <title>VEXPLAY PLAY</title>
-
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15"></script>
 <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.min.js"></script>
-
 <style>
 :root {
-  --bg:#080b14;
-  --panel:#111725;
-  --panel2:#182235;
-  --text:#f5f7ff;
-  --muted:#8c98ad;
-  --blue:#168cff;
-  --purple:#7956ff;
-  --line:rgba(255,255,255,.08);
+  --bg:#080b14; --panel:#111725; --panel2:#182235; --text:#f5f7ff;
+  --muted:#8c98ad; --blue:#168cff; --purple:#7956ff; --line:rgba(255,255,255,.08);
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;min-height:100vh;
-}
-button,input{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-header{
-  height:74px;padding:0 4%;display:flex;align-items:center;
-  gap:35px;background:rgba(8,11,20,.94);
-  border-bottom:1px solid var(--line);
-  position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);
-}
-.logo{font-size:25px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--blue)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+button,input{font:inherit} button{cursor:pointer} .hidden{display:none!important}
+header{height:74px;padding:0 4%;display:flex;align-items:center;gap:35px;background:rgba(8,11,20,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(18px)}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}.logo span{color:var(--blue)}
 nav{display:flex;gap:25px;align-items:center;flex:1}
-nav button{
-  color:var(--muted);background:none;border:0;padding:12px 0;
-  font-weight:700;font-size:14px
-}
+nav button{color:var(--muted);background:none;border:0;padding:12px 0;font-weight:700;font-size:14px}
 nav button.active,nav button:hover{color:white}
-.header-search{width:230px}
-.header-search input{
-  width:100%;background:#151d2d;border:1px solid var(--line);
-  color:white;border-radius:22px;padding:11px 15px;outline:none
-}
-main{max-width:1600px;margin:auto;padding:28px 4% 70px}
-.page{display:none}
-.page.active{display:block}
-.section-title{font-size:23px;font-weight:800;margin:0 0 20px}
-.muted{color:var(--muted)}
-.small{font-size:12px}
-.btn{
-  border:0;border-radius:9px;padding:12px 19px;
-  background:linear-gradient(110deg,var(--blue),var(--purple));
-  color:white;font-weight:800
-}
-.btn.secondary{background:#222d41}
-.btn:disabled{opacity:.5}
-.login-screen{
-  min-height:100vh;display:grid;place-items:center;padding:20px;
-  background:radial-gradient(ellipse at 50% 20%,#182b51 0%,#080b14 65%);
-}
-.login-box{
-  width:min(420px,100%);background:rgba(17,23,37,.95);
-  border:1px solid var(--line);padding:35px;border-radius:20px;
-  box-shadow:0 25px 90px #0008;text-align:center
-}
-.login-box .logo{font-size:34px;margin-bottom:8px}
-.login-box input{
-  width:100%;padding:15px;margin:8px 0;background:#080e1b;
-  color:white;border:1px solid #28364d;border-radius:9px;outline:none
-}
-.login-box .btn{width:100%;margin-top:12px}
-.message{font-size:13px;color:#ff8585;margin-top:12px;min-height:18px}
-.hero{
-  min-height:300px;border-radius:20px;padding:40px;
-  display:flex;align-items:end;position:relative;overflow:hidden;
-  background:linear-gradient(90deg,#101b32 0%,#101b32dd 45%,#101b3233),
-  radial-gradient(circle at 75% 30%,#31558b,#111725 65%);
-  margin-bottom:35px;border:1px solid var(--line)
-}
-.hero-content{max-width:560px;position:relative}
-.hero h1{font-size:38px;margin:0 0 12px}
-.hero p{color:#c1cada;line-height:1.6}
+.header-search{width:230px}.header-search input{width:100%;background:#151d2d;border:1px solid var(--line);color:white;border-radius:22px;padding:11px 15px;outline:none}
+main{max-width:1600px;margin:auto;padding:28px 4% 70px}.page{display:none}.page.active{display:block}
+.section-title{font-size:23px;font-weight:800;margin:0 0 20px}.muted{color:var(--muted)}.small{font-size:12px}
+.btn{border:0;border-radius:9px;padding:12px 19px;background:linear-gradient(110deg,var(--blue),var(--purple));color:white;font-weight:800}
+.btn.secondary{background:#222d41}.btn:disabled{opacity:.5}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,#182b51 0%,#080b14 65%)}
+.login-box{width:min(420px,100%);background:rgba(17,23,37,.95);border:1px solid var(--line);padding:35px;border-radius:20px;box-shadow:0 25px 90px #0008;text-align:center}
+.login-box .logo{font-size:34px;margin-bottom:8px}.login-box input{width:100%;padding:15px;margin:8px 0;background:#080e1b;color:white;border:1px solid #28364d;border-radius:9px;outline:none}
+.login-box .btn{width:100%;margin-top:12px}.message{font-size:13px;color:#ff8585;margin-top:12px;min-height:18px;overflow-wrap:anywhere}
+.hero{min-height:300px;border-radius:20px;padding:40px;display:flex;align-items:end;position:relative;overflow:hidden;background:linear-gradient(90deg,#101b32 0%,#101b32dd 45%,#101b3233),radial-gradient(circle at 75% 30%,#31558b,#111725 65%);margin-bottom:35px;border:1px solid var(--line)}
+.hero-content{max-width:560px;position:relative}.hero h1{font-size:38px;margin:0 0 12px}.hero p{color:#c1cada;line-height:1.6}
 .hero-tag{color:#69baff;font-weight:800;letter-spacing:2px;font-size:12px}
 .home-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
-.home-tile{
-  padding:25px;background:var(--panel);border:1px solid var(--line);
-  border-radius:14px;cursor:pointer;transition:.2s
-}
-.home-tile:hover{transform:translateY(-3px);background:var(--panel2)}
-.home-tile strong{display:block;margin-top:12px}
-.home-tile .symbol{font-size:27px}
-.catalog-layout{
-  display:grid;grid-template-columns:210px minmax(0,1fr);gap:25px
-}
-.sidebar{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:14px;padding:17px;height:max-content;
-  max-height:75vh;overflow:auto
-}
+.home-tile{padding:25px;background:var(--panel);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:.2s}
+.home-tile:hover{transform:translateY(-3px);background:var(--panel2)}.home-tile strong{display:block;margin-top:12px}.home-tile .symbol{font-size:27px}
+.catalog-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:25px}
+.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;height:max-content;max-height:75vh;overflow:auto}
 .sidebar h3{font-size:13px;color:var(--muted);margin:0 0 13px}
-.category{
-  display:block;width:100%;text-align:left;color:#aebbd0;
-  background:transparent;border:0;padding:11px 10px;
-  border-radius:8px;margin:2px 0;font-size:13px
-}
+.category{display:block;width:100%;text-align:left;color:#aebbd0;background:transparent;border:0;padding:11px 10px;border-radius:8px;margin:2px 0;font-size:13px}
 .category:hover,.category.active{background:#20304b;color:white}
-.catalog-top{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:15px;margin-bottom:18px
-}
-.catalog-top input{
-  width:min(280px,55%);background:#151d2d;border:1px solid var(--line);
-  border-radius:9px;padding:11px;color:white;outline:none
-}
-.cards{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
-  gap:19px
-}
-.content-card{min-width:0;cursor:pointer}
-.poster{
-  position:relative;aspect-ratio:2/3;background:#192438;
-  border-radius:11px;overflow:hidden;border:1px solid var(--line);
-  transition:.2s
-}
-.poster:hover{transform:scale(1.035);border-color:#498ffb}
-.poster img{width:100%;height:100%;object-fit:cover;display:block}
-.poster-fallback{
-  height:100%;display:grid;place-items:center;text-align:center;
-  padding:15px;color:#9eafd0;font-weight:800;
-  background:linear-gradient(145deg,#1b3151,#101521)
-}
-.card-name{
-  font-size:13px;font-weight:700;line-height:1.4;
-  margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;
-  -webkit-box-orient:vertical;overflow:hidden
-}
-.live-layout{
-  display:grid;grid-template-columns:220px minmax(230px,320px) minmax(0,1fr);
-  gap:17px;align-items:start
-}
-.live-panel{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:13px;padding:15px;min-height:430px
-}
-.live-panel h3{font-size:14px;margin:0 0 15px}
-.channel-list{display:flex;flex-direction:column;gap:5px}
-.channel{
-  display:flex;align-items:center;gap:11px;width:100%;
-  padding:9px;background:transparent;border:0;border-radius:8px;
-  color:#dce4f3;text-align:left
-}
-.channel:hover,.channel.active{background:#22334e}
-.channel img{width:40px;height:40px;object-fit:contain;border-radius:7px}
-.channel-name{font-size:13px;font-weight:700}
-.channel-number{font-size:11px;color:var(--muted)}
-.live-view{
-  background:#05070b;border-radius:13px;overflow:hidden;
-  border:1px solid var(--line);min-width:0
-}
-.live-video{width:100%;aspect-ratio:16/9;background:#000;display:block}
-.player-info{padding:17px;background:var(--panel)}
-.player-info h3{margin:0 0 8px}
-.player-info p{color:var(--muted);font-size:13px}
-.detail-hero{
-  min-height:330px;border-radius:18px;overflow:hidden;
-  display:flex;align-items:end;padding:30px;
-  background:linear-gradient(90deg,#0c1221 0%,#0c1221dd 50%,#0c122155),
-  radial-gradient(circle at 75% 30%,#40516e,#101725);
-  margin-bottom:25px
-}
-.detail-content{max-width:650px}
-.detail-content h1{font-size:34px;margin:0 0 12px}
-.detail-content p{color:#c0cada;line-height:1.6}
-.episode-row{
-  display:flex;gap:14px;padding:13px;background:var(--panel);
-  border:1px solid var(--line);border-radius:11px;margin-bottom:9px;
-  align-items:center;cursor:pointer
-}
-.episode-row:hover{background:var(--panel2)}
-.episode-number{
-  width:40px;height:40px;display:grid;place-items:center;
-  background:#243958;border-radius:8px;font-weight:800
-}
-.episode-info{flex:1}
-.episode-info strong{font-size:14px}
-.episode-info p{font-size:12px;color:var(--muted);margin:5px 0 0}
-.player-page{
-  background:#080b14;border:1px solid var(--line);
-  border-radius:16px;padding:18px
-}
-.player-screen{
-  background:#000;border-radius:12px;overflow:hidden;
-  position:relative
-}
+.catalog-top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}
+.catalog-top input{width:min(280px,55%);background:#151d2d;border:1px solid var(--line);border-radius:9px;padding:11px;color:white;outline:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:19px}
+.content-card{min-width:0;cursor:pointer}.poster{position:relative;aspect-ratio:2/3;background:#192438;border-radius:11px;overflow:hidden;border:1px solid var(--line);transition:.2s}
+.poster:hover{transform:scale(1.035);border-color:#498ffb}.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster-fallback{height:100%;display:grid;place-items:center;text-align:center;padding:15px;color:#9eafd0;font-weight:800;background:linear-gradient(145deg,#1b3151,#101521)}
+.card-name{font-size:13px;font-weight:700;line-height:1.4;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.live-layout{display:grid;grid-template-columns:220px minmax(230px,320px) minmax(0,1fr);gap:17px;align-items:start}
+.live-panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;min-height:430px}
+.live-panel h3{font-size:14px;margin:0 0 15px}.channel-list{display:flex;flex-direction:column;gap:5px}
+.channel{display:flex;align-items:center;gap:11px;width:100%;padding:9px;background:transparent;border:0;border-radius:8px;color:#dce4f3;text-align:left}
+.channel:hover,.channel.active{background:#22334e}.channel img{width:40px;height:40px;object-fit:contain;border-radius:7px}
+.channel-name{font-size:13px;font-weight:700}.channel-number{font-size:11px;color:var(--muted)}
+.live-view{background:#05070b;border-radius:13px;overflow:hidden;border:1px solid var(--line);min-width:0}
+.live-video{width:100%;aspect-ratio:16/9;background:#000;display:block}.player-info{padding:17px;background:var(--panel)}
+.player-info h3{margin:0 0 8px}.player-info p{color:var(--muted);font-size:13px}
+.detail-hero{min-height:330px;border-radius:18px;overflow:hidden;display:flex;align-items:end;padding:30px;background:linear-gradient(90deg,#0c1221 0%,#0c1221dd 50%,#0c122155),radial-gradient(circle at 75% 30%,#40516e,#101725);margin-bottom:25px}
+.detail-content{max-width:650px}.detail-content h1{font-size:34px;margin:0 0 12px}.detail-content p{color:#c0cada;line-height:1.6}
+.episode-row{display:flex;gap:14px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:11px;margin-bottom:9px;align-items:center;cursor:pointer}
+.episode-row:hover{background:var(--panel2)}.episode-number{width:40px;height:40px;display:grid;place-items:center;background:#243958;border-radius:8px;font-weight:800}
+.episode-info{flex:1}.episode-info strong{font-size:14px}.episode-info p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.player-page{background:#080b14;border:1px solid var(--line);border-radius:16px;padding:18px}
+.player-screen{background:#000;border-radius:12px;overflow:hidden;position:relative}
 .player-screen video{width:100%;max-height:72vh;aspect-ratio:16/9;display:block}
-.player-title{padding:14px 2px;font-weight:800}
-.player-actions{display:flex;gap:10px;flex-wrap:wrap}
-.status{font-size:12px;color:var(--muted);margin-top:10px}
-.empty{
-  padding:45px 15px;text-align:center;color:var(--muted);
-  background:var(--panel);border-radius:12px
-}
+.player-title{padding:14px 2px;font-weight:800}.player-actions{display:flex;gap:10px;flex-wrap:wrap}
+.status{font-size:12px;color:var(--muted);margin-top:10px}.empty{padding:45px 15px;text-align:center;color:var(--muted);background:var(--panel);border-radius:12px}
 footer{text-align:center;color:#66738a;padding:25px;font-size:12px}
-@media(max-width:950px){
-  .live-layout{grid-template-columns:190px 1fr}
-  .live-view{grid-column:1/-1}
-  .live-panel{min-height:350px}
-}
+@media(max-width:950px){.live-layout{grid-template-columns:190px 1fr}.live-view{grid-column:1/-1}.live-panel{min-height:350px}}
 @media(max-width:650px){
-  header{height:auto;min-height:65px;padding:12px 4%;gap:15px;flex-wrap:wrap}
-  nav{order:3;width:100%;overflow-x:auto;gap:20px}
-  nav button{white-space:nowrap}
-  .header-search{margin-left:auto;width:145px}
-  main{padding:20px 4% 45px}
-  .hero{min-height:260px;padding:23px}
-  .hero h1{font-size:29px}
-  .home-grid{grid-template-columns:repeat(2,1fr)}
-  .catalog-layout{grid-template-columns:1fr}
-  .sidebar{max-height:none;display:flex;gap:5px;overflow-x:auto;padding:10px}
-  .sidebar h3{display:none}
-  .category{white-space:nowrap;width:auto}
-  .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-  .catalog-top{align-items:flex-start;flex-direction:column}
-  .catalog-top input{width:100%}
-  .live-layout{grid-template-columns:1fr}
-  .live-panel{min-height:0;max-height:260px}
-  .live-view{grid-column:auto;grid-row:1}
-  .detail-hero{min-height:300px;padding:20px}
-  .detail-content h1{font-size:27px}
-  .player-screen video{max-height:55vh}
+header{height:auto;min-height:65px;padding:12px 4%;gap:15px;flex-wrap:wrap}nav{order:3;width:100%;overflow-x:auto;gap:20px}nav button{white-space:nowrap}
+.header-search{margin-left:auto;width:145px}main{padding:20px 4% 45px}.hero{min-height:260px;padding:23px}.hero h1{font-size:29px}
+.home-grid{grid-template-columns:repeat(2,1fr)}.catalog-layout{grid-template-columns:1fr}
+.sidebar{max-height:none;display:flex;gap:5px;overflow-x:auto;padding:10px}.sidebar h3{display:none}.category{white-space:nowrap;width:auto}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.catalog-top{align-items:flex-start;flex-direction:column}.catalog-top input{width:100%}
+.live-layout{grid-template-columns:1fr}.live-panel{min-height:0;max-height:260px}.live-view{grid-column:auto;grid-row:1}
+.detail-hero{min-height:300px;padding:20px}.detail-content h1{font-size:27px}.player-screen video{max-height:55vh}
 }
-@media(max-width:380px){
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+@media(max-width:380px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
-
 <body>
-
 <section id="loginScreen" class="login-screen">
   <div class="login-box">
     <div class="logo">VEX<span>PLAY</span></div>
@@ -255,7 +93,6 @@ footer{text-align:center;color:#66738a;padding:25px;font-size:12px}
     <div class="message" id="loginMessage"></div>
   </div>
 </section>
-
 <div id="app" class="hidden">
 <header>
   <div class="logo">VEX<span>PLAY</span></div>
@@ -265,324 +102,175 @@ footer{text-align:center;color:#66738a;padding:25px;font-size:12px}
     <button data-page="movie">Filmes</button>
     <button data-page="series">Séries</button>
   </nav>
-  <div class="header-search">
-    <input id="globalSearch" placeholder="Pesquisar...">
-  </div>
+  <div class="header-search"><input id="globalSearch" placeholder="Pesquisar..."></div>
 </header>
-
 <main>
 <section id="page-home" class="page active">
-  <div class="hero">
-    <div class="hero-content">
-      <div class="hero-tag">VEXPLAY ORIGINAL EXPERIENCE</div>
-      <h1>Seu entretenimento em um só lugar.</h1>
-      <p>Explore canais ao vivo, filmes e séries em uma experiência feita para você.</p>
-      <button class="btn" onclick="navigate('movie')">EXPLORAR CATÁLOGO</button>
-    </div>
-  </div>
+  <div class="hero"><div class="hero-content">
+    <div class="hero-tag">VEXPLAY ORIGINAL EXPERIENCE</div>
+    <h1>Seu entretenimento em um só lugar.</h1>
+    <p>Explore canais ao vivo, filmes e séries em uma experiência feita para você.</p>
+    <button class="btn" onclick="navigate('movie')">EXPLORAR CATÁLOGO</button>
+  </div></div>
   <h2 class="section-title">Explore a Vexplay</h2>
   <div class="home-grid">
-    <div class="home-tile" onclick="navigate('live')">
-      <div class="symbol">📺</div><strong>TV ao Vivo</strong>
-      <span class="small muted">Seus canais favoritos</span>
-    </div>
-    <div class="home-tile" onclick="navigate('movie')">
-      <div class="symbol">🎬</div><strong>Filmes</strong>
-      <span class="small muted">Descubra novos filmes</span>
-    </div>
-    <div class="home-tile" onclick="navigate('series')">
-      <div class="symbol">📽️</div><strong>Séries</strong>
-      <span class="small muted">Temporadas e episódios</span>
-    </div>
-    <div class="home-tile" onclick="showFavorites()">
-      <div class="symbol">♡</div><strong>Favoritos</strong>
-      <span class="small muted">Seus conteúdos salvos</span>
-    </div>
+    <div class="home-tile" onclick="navigate('live')"><div class="symbol">📺</div><strong>TV ao Vivo</strong><span class="small muted">Seus canais favoritos</span></div>
+    <div class="home-tile" onclick="navigate('movie')"><div class="symbol">🎬</div><strong>Filmes</strong><span class="small muted">Descubra novos filmes</span></div>
+    <div class="home-tile" onclick="navigate('series')"><div class="symbol">📽️</div><strong>Séries</strong><span class="small muted">Temporadas e episódios</span></div>
+    <div class="home-tile" onclick="showFavorites()"><div class="symbol">♡</div><strong>Favoritos</strong><span class="small muted">Seus conteúdos salvos</span></div>
   </div>
-  <div style="margin-top:35px">
-    <h2 class="section-title">Filmes em destaque</h2>
-    <div id="homeMovies" class="cards"></div>
-  </div>
+  <div style="margin-top:35px"><h2 class="section-title">Filmes em destaque</h2><div id="homeMovies" class="cards"></div></div>
 </section>
-
 <section id="page-live" class="page">
   <h2 class="section-title">TV ao Vivo</h2>
   <div class="live-layout">
-    <div class="live-panel">
-      <h3>CATEGORIAS</h3>
-      <div id="liveCategories"></div>
-    </div>
-    <div class="live-panel">
-      <h3>CANAIS</h3>
-      <div id="liveChannels" class="channel-list"></div>
-    </div>
-    <div class="live-view">
-      <video id="liveVideo" class="live-video" controls playsinline></video>
-      <div class="player-info">
-        <h3 id="liveTitle">Selecione um canal</h3>
-        <p id="liveDescription">Escolha um canal para começar a assistir.</p>
-      </div>
-    </div>
+    <div class="live-panel"><h3>CATEGORIAS</h3><div id="liveCategories"></div></div>
+    <div class="live-panel"><h3>CANAIS</h3><div id="liveChannels" class="channel-list"></div></div>
+    <div class="live-view"><video id="liveVideo" class="live-video" controls playsinline></video><div class="player-info"><h3 id="liveTitle">Selecione um canal</h3><p id="liveDescription">Escolha um canal para começar a assistir.</p></div></div>
   </div>
 </section>
-
 <section id="page-movie" class="page">
   <h2 class="section-title">Filmes</h2>
-  <div class="catalog-layout">
-    <aside class="sidebar">
-      <h3>CATEGORIAS</h3>
-      <div id="movieCategories"></div>
-    </aside>
-    <div>
-      <div class="catalog-top">
-        <strong id="movieCount">Catálogo de filmes</strong>
-        <input id="movieSearch" placeholder="Buscar filme...">
-      </div>
-      <div id="movieCards" class="cards"></div>
-    </div>
+  <div class="catalog-layout"><aside class="sidebar"><h3>CATEGORIAS</h3><div id="movieCategories"></div></aside>
+    <div><div class="catalog-top"><strong id="movieCount">Catálogo de filmes</strong><input id="movieSearch" placeholder="Buscar filme..."></div><div id="movieCards" class="cards"></div></div>
   </div>
 </section>
-
 <section id="page-series" class="page">
   <h2 class="section-title">Séries</h2>
-  <div class="catalog-layout">
-    <aside class="sidebar">
-      <h3>CATEGORIAS</h3>
-      <div id="seriesCategories"></div>
-    </aside>
-    <div>
-      <div class="catalog-top">
-        <strong id="seriesCount">Catálogo de séries</strong>
-        <input id="seriesSearch" placeholder="Buscar série...">
-      </div>
-      <div id="seriesCards" class="cards"></div>
-    </div>
+  <div class="catalog-layout"><aside class="sidebar"><h3>CATEGORIAS</h3><div id="seriesCategories"></div></aside>
+    <div><div class="catalog-top"><strong id="seriesCount">Catálogo de séries</strong><input id="seriesSearch" placeholder="Buscar série..."></div><div id="seriesCards" class="cards"></div></div>
   </div>
 </section>
-
 <section id="page-detail" class="page">
   <button class="btn secondary" onclick="navigate('series')">← Voltar às séries</button>
-  <div class="detail-hero" id="seriesHero">
-    <div class="detail-content">
-      <div class="hero-tag">VEXPLAY SÉRIES</div>
-      <h1 id="detailTitle">Série</h1>
-      <p id="detailDescription">Selecione uma série para ver os episódios.</p>
-      <button class="btn" onclick="scrollToEpisodes()">VER EPISÓDIOS</button>
-    </div>
-  </div>
-  <div class="catalog-top">
-    <h2 class="section-title">Temporadas e episódios</h2>
-    <select id="seasonSelect" class="btn secondary" style="max-width:190px"></select>
-  </div>
+  <div class="detail-hero" id="seriesHero"><div class="detail-content">
+    <div class="hero-tag">VEXPLAY SÉRIES</div><h1 id="detailTitle">Série</h1>
+    <p id="detailDescription">Selecione uma série para ver os episódios.</p>
+    <button class="btn" onclick="scrollToEpisodes()">VER EPISÓDIOS</button>
+  </div></div>
+  <div class="catalog-top"><h2 class="section-title">Temporadas e episódios</h2><select id="seasonSelect" class="btn secondary" style="max-width:190px"></select></div>
   <div id="episodesList"></div>
 </section>
-
 <section id="page-player" class="page">
   <button class="btn secondary" onclick="goBack()">← Voltar</button>
-  <div class="player-page" style="margin-top:18px">
-    <div class="player-screen">
-      <video id="mainVideo" controls playsinline></video>
-    </div>
+  <div class="player-page" style="margin-top:18px"><div class="player-screen"><video id="mainVideo" controls playsinline></video></div>
     <div class="player-title" id="mainPlayerTitle">Reproduzindo</div>
-    <div class="player-actions">
-      <button class="btn secondary" onclick="toggleFullscreen()">⛶ Tela cheia</button>
-      <button class="btn secondary" onclick="stopPlayer()">■ Parar</button>
-    </div>
+    <div class="player-actions"><button class="btn secondary" onclick="toggleFullscreen()">⛶ Tela cheia</button><button class="btn secondary" onclick="stopPlayer()">■ Parar</button></div>
     <div class="status" id="playerStatus">Preparando reprodução...</div>
   </div>
 </section>
-
-<section id="page-favorites" class="page">
-  <h2 class="section-title">Meus favoritos</h2>
-  <div id="favoriteCards" class="cards"></div>
-</section>
+<section id="page-favorites" class="page"><h2 class="section-title">Meus favoritos</h2><div id="favoriteCards" class="cards"></div></section>
 </main>
 <footer>VEXPLAY PLAY · SUA DIVERSÃO SEM LIMITES</footer>
 </div>
-
 <script>
+"use strict";
 const API_BASE = "https://vexplay-play-api.p2piptvplus.workers.dev";
-
-let token = "";
-let currentPage = "home";
-let previousPage = "home";
-let currentKind = "movie";
-let currentSeries = null;
-let currentEpisodes = {};
-let currentSeason = "";
-let currentItems = {live:[],movie:[],series:[]};
-let currentCategories = {live:[],movie:[],series:[]};
-let favorites = JSON.parse(localStorage.getItem("vexplay_favorites") || "[]");
-let playerHls = null;
-let playerMpegts = null;
-let activeVideo = null;
-
-const $ = id => document.getElementById(id);
-
-function apiHeaders(){
-  return {"Authorization":"Bearer "+token,"Content-Type":"application/json"};
-}
-
-async function api(path, options={}){
-  const response = await fetch(API_BASE+path,{
-    ...options,
-    headers:{...apiHeaders(),...(options.headers||{})}
-  });
-  let data;
-  try{data=await response.json()}catch{throw new Error("A API não retornou JSON.")}
-  if(!response.ok)throw new Error(data.error || "Erro na comunicação com a API.");
+let token="", currentPage="home", previousPage="home", currentSeries=null, currentEpisodes={}, currentSeason="";
+let currentItems={live:[],movie:[],series:[]}, currentCategories={live:[],movie:[],series:[]};
+let favorites=[];
+try{favorites=JSON.parse(localStorage.getItem("vexplay_favorites")||"[]");if(!Array.isArray(favorites))favorites=[];}catch{favorites=[];}
+let playerHls=null, playerMpegts=null, activeVideo=null, activeLiveItem=null;
+const $=id=>document.getElementById(id);
+function setLoginMessage(text){$("loginMessage").textContent=text||"";}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function nameOf(item){return item?.name||item?.title||item?.o_name||"Conteúdo";}
+function imageOf(item){return item?.stream_icon||item?.cover||item?.cover_big||item?.movie_image||item?.backdrop_path||item?.poster||"";}
+function itemId(item){return item?.stream_id??item?.series_id??item?.id??item?.episode_id??"";}
+function apiHeaders(){return {"Authorization":"Bearer "+token,"Content-Type":"application/json"};}
+async function readResponse(response){
+  const raw=await response.text();
+  let data={};
+  try{data=raw?JSON.parse(raw):{};}catch{throw new Error("Resposta inválida da API (HTTP "+response.status+"): "+raw.slice(0,180));}
+  if(!response.ok)throw new Error(data.error||data.message||("Erro HTTP "+response.status));
   return data;
 }
+async function api(path,options={}){
+  const response=await fetch(API_BASE+path,{...options,headers:{...apiHeaders(),...(options.headers||{})},cache:"no-store"});
+  return readResponse(response);
+}
 
-function setLoginMessage(text){$("loginMessage").textContent=text}
-
+/* Login com diagnóstico: mantém a tela e os campos em caso de falha. */
 $("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  const button=$("loginButton");
-  button.disabled=true;
-  button.textContent="CONECTANDO...";
-  setLoginMessage("Procurando seu servidor...");
-
+  const button=$("loginButton"), username=$("username").value.trim(), password=$("password").value;
+  if(!username||!password){setLoginMessage("Informe seu usuário e sua senha.");return;}
+  button.disabled=true;button.textContent="CONECTANDO...";
+  setLoginMessage("Conectando ao servidor Vexplay...");
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),60000);
   try{
-    const response=await fetch(API_BASE+"/api/login",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        username:$("username").value.trim(),
-        password:$("password").value
-      })
-    });
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error || "Não foi possível entrar.");
-
+    let response;
+    try{
+      response=await fetch(API_BASE+"/api/login",{
+        method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({username,password}),cache:"no-store",signal:controller.signal
+      });
+    }catch(networkError){
+      if(networkError.name==="AbortError")throw new Error("Tempo limite excedido. O servidor demorou para responder.");
+      throw new Error("Falha de comunicação com a API. Verifique a conexão, o endereço do Worker e o CORS.");
+    }
+    const raw=await response.text();let data;
+    try{data=raw?JSON.parse(raw):{};}catch{throw new Error("O Worker respondeu algo que não é JSON. HTTP "+response.status+". Resposta: "+raw.slice(0,220));}
+    if(!response.ok)throw new Error("HTTP "+response.status+": "+(data.error||data.message||"Não foi possível entrar.")+(data.diagnostic?" Detalhe: "+data.diagnostic:""));
+    if(!data.token)throw new Error("Login respondeu sem token. Verifique o formato de resposta do endpoint /api/login.");
     token=data.token;
-    $("loginScreen").classList.add("hidden");
-    $("app").classList.remove("hidden");
     setLoginMessage("");
+    $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
     await initializeApp();
-  }catch(error){
-    setLoginMessage(error.message);
-  }finally{
-    button.disabled=false;
-    button.textContent="CONECTAR";
-  }
+  }catch(error){token="";setLoginMessage(error.message||"Erro inesperado ao conectar.");}
+  finally{clearTimeout(timeout);button.disabled=false;button.textContent="CONECTAR";}
 });
 
 async function initializeApp(){
   navigate("home");
-  await Promise.allSettled([
-    loadCatalog("live"),
-    loadCatalog("movie"),
-    loadCatalog("series")
-  ]);
+  await Promise.allSettled([loadCatalog("live"),loadCatalog("movie"),loadCatalog("series")]);
   renderHomeMovies();
 }
-
 function navigate(page){
   currentPage=page;
   document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
-  const target=$("page-"+page);
-  if(target)target.classList.add("active");
-
-  document.querySelectorAll("nav button").forEach(btn=>{
-    btn.classList.toggle("active",btn.dataset.page===page);
-  });
-
-  if(page==="live" && !currentCategories.live.length)loadCatalog("live");
-  if(page==="movie" && !currentCategories.movie.length)loadCatalog("movie");
-  if(page==="series" && !currentCategories.series.length)loadCatalog("series");
+  const target=$("page-"+page);if(target)target.classList.add("active");
+  document.querySelectorAll("nav button").forEach(btn=>btn.classList.toggle("active",btn.dataset.page===page));
+  if(page==="live"&&!currentItems.live.length)loadCatalog("live");
+  if(page==="movie"&&!currentItems.movie.length)loadCatalog("movie");
+  if(page==="series"&&!currentItems.series.length)loadCatalog("series");
   window.scrollTo({top:0,behavior:"smooth"});
 }
+document.querySelectorAll("nav button").forEach(btn=>btn.addEventListener("click",()=>navigate(btn.dataset.page)));
 
-document.querySelectorAll("nav button").forEach(btn=>{
-  btn.addEventListener("click",()=>navigate(btn.dataset.page));
-});
-
+function normalizeList(data,key){
+  if(Array.isArray(data))return data;
+  if(Array.isArray(data?.[key]))return data[key];
+  if(Array.isArray(data?.categories))return data.categories;
+  if(Array.isArray(data?.items))return data.items;
+  return [];
+}
 async function loadCatalog(kind,categoryId=""){
+  const container=$(kind==="live"?"liveChannels":kind==="movie"?"movieCards":"seriesCards");
+  if(container)container.innerHTML='<div class="empty">Carregando...</div>';
   try{
     const catData=await api("/api/catalog?kind="+encodeURIComponent(kind));
-    const categories=Array.isArray(catData)?catData:(catData.categories||[]);
-    currentCategories[kind]=categories;
+    currentCategories[kind]=normalizeList(catData,"categories");
     renderCategories(kind);
-
-    const query="/api/items?kind="+encodeURIComponent(kind)+
-      (categoryId?"&category_id="+encodeURIComponent(categoryId):"");
+    const query="/api/items?kind="+encodeURIComponent(kind)+(categoryId?"&category_id="+encodeURIComponent(categoryId):"");
     const itemData=await api(query);
-    const items=Array.isArray(itemData)?itemData:(itemData.items||[]);
-    currentItems[kind]=items;
-
+    currentItems[kind]=normalizeList(itemData,"items");
     renderItems(kind);
     if(kind==="live")renderChannels();
     if(kind==="movie")renderHomeMovies();
-  }catch(error){
-    const container=kind==="live"?"liveChannels":kind==="movie"?"movieCards":"seriesCards";
-    $(container).innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';
-  }
+  }catch(error){if(container)container.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}
 }
-
 function renderCategories(kind){
-  const container=$(kind+"Categories");
-  if(!container)return;
-  container.innerHTML="";
-
-  const all=document.createElement("button");
-  all.className="category active";
-  all.textContent="Todos";
-  all.onclick=()=>loadCatalog(kind);
+  const container=$(kind+"Categories");if(!container)return;container.innerHTML="";
+  const all=document.createElement("button");all.className="category active";all.textContent="Todos";
+  all.onclick=()=>{container.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));all.classList.add("active");loadCatalog(kind);};
   container.appendChild(all);
-
   currentCategories[kind].forEach(category=>{
-    const btn=document.createElement("button");
-    btn.className="category";
-    btn.textContent=category.category_name||category.name||"Categoria";
-    btn.onclick=()=>{
-      container.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));
-      btn.classList.add("active");
-      loadCatalog(kind,category.category_id||category.id);
-    };
+    const btn=document.createElement("button");btn.className="category";btn.textContent=category.category_name||category.name||"Categoria";
+    btn.onclick=()=>{container.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));btn.classList.add("active");loadCatalog(kind,category.category_id??category.id);};
     container.appendChild(btn);
   });
 }
-
-function imageOf(item){
-  return item.stream_icon||item.cover||item.cover_big||
-    item.movie_image||item.backdrop_path||"";
-}
-function nameOf(item){
-  return item.name||item.title||"Conteúdo";
-}
-function escapeHtml(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
-}
-
 function createCard(item,kind){
   const card=document.createElement("div");
-  card.className="content-card";
-  const poster=document.createElement("div");
-  poster.className="poster";
-  const image=imageOf(item);
-
-  if(image){
-    const img=document.createElement("img");
-    img.src=image;
-    img.alt=nameOf(item);
-    img.loading="lazy";
-    img.onerror=()=>{poster.innerHTML='<div class="poster-fallback">VEXPLAY</div>'};
-    poster.appendChild(img);
-  }else{
-    poster.innerHTML='<div class="poster-fallback">VEXPLAY<br>'+escapeHtml(nameOf(item))+'</div>';
-  }
-
-  const name=document.createElement("div");
-  name.className="card-name";
-  name.textContent=nameOf(item);
-  card.append(poster,name);
-
-  card.onclick=()=>kind==="series"?openSeries(item):playContent(kind,item);
-  return card;
-}
-
-function renderItems(kind){
-  const container=$(kind+"Cards");
